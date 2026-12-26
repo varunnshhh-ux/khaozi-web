@@ -17,6 +17,9 @@ const CHANNEL_NAME = 'khaozi_live_sync_channel_v4';
 
 const getOlaMapsApiKey = () => {
   try {
+    if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_OLA_MAPS_API_KEY) {
+      return import.meta.env.VITE_OLA_MAPS_API_KEY;
+    }
     if (typeof window !== 'undefined' && window.__OLA_MAPS_API_KEY__) {
       return window.__OLA_MAPS_API_KEY__;
     }
@@ -24,7 +27,7 @@ const getOlaMapsApiKey = () => {
       return process.env.VITE_OLA_MAPS_API_KEY;
     }
   } catch {
-    // Ignore environment access issues in sandboxed previews
+    // Ignore environment access issues
   }
   return '';
 };
@@ -604,7 +607,7 @@ export default function App() {
   }, [searchQuery, userLocation.lat, userLocation.lng]);
 
   // ==========================================================================
-  // INITIALIZE & SYNC FULL-SCREEN MAP (OLA MAPS API + FALLBACK)
+  // INITIALIZE & SYNC FULL-SCREEN MAP (100% FREE OPENSTREETMAP STREETS)
   // ==========================================================================
   useEffect(() => {
     if (!mapReady || !window.L || activeTab !== 'discover' || !mapContainerRef.current) return;
@@ -617,22 +620,11 @@ export default function App() {
         zoomControl: false
       });
 
-      const tileUrl = OLA_MAPS_API_KEY
-        ? `https://api.olamaps.io/tiles/v1/styles/default-light-standard/{z}/{x}/{y}.png?api_key=${OLA_MAPS_API_KEY}`
-        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-
-      const tileLayer = L.tileLayer(tileUrl, {
-        attribution: OLA_MAPS_API_KEY ? '&copy; Ola Maps' : '&copy; OpenStreetMap &copy; CARTO',
+      // 100% Free, Zero-Watermark Standard Street Map Tiles
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
-      });
-
-      tileLayer.on('tileerror', () => {
-        if (OLA_MAPS_API_KEY && tileLayer._url !== 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png') {
-          tileLayer.setUrl('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png');
-        }
-      });
-
-      tileLayer.addTo(map);
+      }).addTo(map);
 
       markersLayerRef.current = L.layerGroup().addTo(map);
       leafletMapRef.current = map;
