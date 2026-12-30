@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  MapPin, Navigation, Search, Radio,
+  MapPin, Search, Radio,
   X, Crosshair, Trash2, Phone, MessageCircle,
-  QrCode, Power, MessageSquarePlus, User, ArrowRight, ChevronDown, Layers
+  QrCode, Power, User, ArrowRight, Menu, SlidersHorizontal, HelpCircle, Settings, Bell
 } from 'lucide-react';
 
 // ============================================================================
@@ -294,7 +294,40 @@ export default function App() {
   const [olaSuggestions, setOlaSuggestions] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [openOnlyFilter, setOpenOnlyFilter] = useState(false);
+  const [isFilterMenuOpen, setIsFilterMenuOpen] = useState(false);
   const [activeSheetTab, setActiveSheetTab] = useState('overview');
+
+  // Three-Lines Drawer State (Account, Settings, Help)
+  const [isSideDrawerOpen, setIsSideDrawerOpen] = useState(false);
+  const [drawerSection, setDrawerSection] = useState('account');
+  const [autoLocateOnOpen, setAutoLocateOnOpen] = useState(true);
+
+  // Bell Notification Popover & Animated Ring State
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [bellRingKey, setBellRingKey] = useState(1);
+  const [notifications, setNotifications] = useState([
+    {
+      id: 'n_1',
+      title: 'Sharma Ji Special Chaat is live nearby',
+      subtitle: 'Metro Gate No. 2, Raja Park Chowk • Open now',
+      time: '2m ago',
+      unread: true,
+      vendorId: 'v_1'
+    },
+    {
+      id: 'n_2',
+      title: 'Kullad Chai & Bun Maska moved closer',
+      subtitle: 'College Gate No. 1, Bapu Nagar • 0.8 km',
+      time: '9m ago',
+      unread: true,
+      vendorId: 'v_2'
+    }
+  ]);
+
+  const unreadNotifCount = useMemo(
+    () => notifications.filter((n) => n.unread).length,
+    [notifications]
+  );
 
   // Map Refs
   const mapContainerRef = useRef(null);
@@ -694,8 +727,22 @@ export default function App() {
       }
     });
 
-    setTimeout(() => map.invalidateSize(), 100);
+    const rafId = requestAnimationFrame(() => map.invalidateSize());
+    const timerId = setTimeout(() => map.invalidateSize(), 200);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timerId);
+    };
   }, [mapReady, activeTab, processedVendors, userLocation, selectedVendorId]);
+
+  useEffect(() => {
+    if (activeTab !== 'map' || !mapContainerRef.current || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      if (leafletMapRef.current) leafletMapRef.current.invalidateSize();
+    });
+    ro.observe(mapContainerRef.current);
+    return () => ro.disconnect();
+  }, [activeTab]);
 
   useEffect(() => {
     return () => {
@@ -1117,11 +1164,18 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen bg-white text-black antialiased selection:bg-black selection:text-white"
+      className={`${
+        activeTab === 'map'
+          ? 'fixed inset-0 h-[100dvh] w-screen overflow-hidden overscroll-none flex flex-col'
+          : 'min-h-screen'
+      } bg-white text-black antialiased selection:bg-black selection:text-white`}
       style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
       {/* Grayscale CSS for clean monochrome map tiles with sharp black road lines */}
       <style>{`
+        html, body {
+          overscroll-behavior: none;
+        }
         .khaozi-mono-tiles {
           filter: grayscale(100%) contrast(1.22) brightness(1.03);
         }
@@ -1132,6 +1186,27 @@ export default function App() {
         }
         .khaozi-capsule-shadow {
           box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.10), 0 2px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        @keyframes khaoziBellSwing {
+          0% { transform: rotate(0deg); }
+          15% { transform: rotate(16deg); }
+          30% { transform: rotate(-14deg); }
+          45% { transform: rotate(10deg); }
+          60% { transform: rotate(-8deg); }
+          75% { transform: rotate(4deg); }
+          100% { transform: rotate(0deg); }
+        }
+        @keyframes khaoziBadgePop {
+          0% { transform: scale(0.5); }
+          70% { transform: scale(1.18); }
+          100% { transform: scale(1); }
+        }
+        .khaozi-bell-ring {
+          transform-origin: 50% 15%;
+          animation: khaoziBellSwing 0.75s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .khaozi-badge-pop {
+          animation: khaoziBadgePop 0.35s cubic-bezier(0.32, 0.72, 0, 1);
         }
       `}</style>
 
@@ -1151,27 +1226,23 @@ export default function App() {
       {/* ==================================================================== */}
       {/* CRISP WHITE MINIMAL KHAOZI HEADER                                    */}
       {/* ==================================================================== */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md text-black border-b border-neutral-200">
+      <header className="sticky top-0 z-40 shrink-0 bg-white/95 backdrop-blur-md text-black border-b border-neutral-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-          {/* LEFT: ENLARGED BLACK DOT PROFILE BUTTON + KHAOZI + NAVIGATION */}
+          {/* LEFT: THREE-LINES MENU DRAWER + KHAOZI + NAVIGATION */}
           <div className="flex items-center gap-4 sm:gap-6">
             <div className="flex items-center gap-2.5">
-              {/* Enlarged black dot next to KHAOZI acts directly as the Profile button */}
+              {/* Three-lines menu trigger next to KHAOZI */}
               <button
                 onClick={() => {
-                  setRoleModalView(session?.role === 'vendor' ? 'vendor_login' : 'customer_login');
-                  setShowRoleModal(true);
+                  setDrawerSection('account');
+                  setIsNotifOpen(false);
+                  setBellRingKey((k) => k + 1);
+                  setIsSideDrawerOpen(true);
                 }}
-                className="w-8 h-8 rounded-full bg-black hover:bg-neutral-800 text-white flex items-center justify-center transition-transform active:scale-95 shrink-0 shadow-sm"
-                title={session ? session.contact : 'Profile / Login'}
+                className="w-9 h-9 rounded-full bg-white border border-neutral-200/90 hover:border-black text-black flex items-center justify-center transition-all duration-300 active:scale-95 shrink-0 khaozi-capsule-shadow"
+                title="Menu"
               >
-                {session?.contact ? (
-                  <span className="text-xs font-bold uppercase">
-                    {session.contact.trim().charAt(0)}
-                  </span>
-                ) : (
-                  <User className="w-4 h-4 text-white" />
-                )}
+                <Menu className="w-4 h-4 text-black" />
               </button>
 
               <button
@@ -1211,28 +1282,8 @@ export default function App() {
             </nav>
           </div>
 
-          {/* RIGHT: SINGLE-CLICK DIET TOGGLE (All -> Veg -> Non) + EXPANDABLE SEARCH */}
+          {/* RIGHT: EXPANDABLE SEARCH */}
           <div className="flex items-center gap-2.5">
-            {currentRole === 'customer' && (
-              <button
-                onClick={() =>
-                  setDietFilter((prev) =>
-                    prev === 'everything' ? 'veg' : prev === 'veg' ? 'nonveg' : 'everything'
-                  )
-                }
-                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 active:scale-95 khaozi-capsule-shadow ${
-                  dietFilter === 'veg'
-                    ? 'bg-[#16A34A] text-white'
-                    : dietFilter === 'nonveg'
-                    ? 'bg-[#DC2626] text-white'
-                    : 'bg-white border border-neutral-200/90 text-black hover:border-neutral-300'
-                }`}
-                title="Click to switch: All → Veg → Non"
-              >
-                {dietFilter === 'veg' ? 'Veg' : dietFilter === 'nonveg' ? 'Non' : 'All'}
-              </button>
-            )}
-
             {/* Expandable Search Icon on Right (includes Category Pills inside) */}
             {isSearchOpen ? (
               <div className="relative flex items-center bg-white rounded-full px-3.5 py-1.5 w-48 sm:w-72 border border-neutral-200 khaozi-capsule-shadow transition-all">
@@ -1355,36 +1406,127 @@ export default function App() {
       </header>
 
       {/* ==================================================================== */}
-      {/* VIEW 1: CLEAN LIST VIEW (NO CLUTTER, NO EXTRA HEADINGS)              */}
+      {/* VIEW 1: CLEAN LIST VIEW (FILTER PILL + 3-WAY DIETARY CAPSULE)        */}
       {/* ==================================================================== */}
       {(activeTab === 'home' || activeTab === 'saved') && (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-          {/* MINIMAL DISH & FILTER BAR */}
+          {/* COMPACT FILTER PILL + ALL / VEG / NON-VEG SLIDING CAPSULE */}
           {activeTab === 'home' && (
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+            <div className="relative flex items-center flex-wrap gap-2.5 py-1">
               <button
-                onClick={() => setOpenOnlyFilter(!openOnlyFilter)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300 active:scale-95 whitespace-nowrap ${
-                  openOnlyFilter
-                    ? 'bg-black text-white khaozi-capsule-shadow'
-                    : 'bg-white border border-neutral-200/90 text-neutral-500 hover:text-black khaozi-capsule-shadow'
-                }`}
+                onClick={() => setIsFilterMenuOpen((prev) => !prev)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-neutral-200/90 hover:border-black text-black khaozi-capsule-shadow transition-all duration-300 active:scale-95"
               >
-                Open now
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Filter</span>
               </button>
-              {FOOD_CATEGORIES.map((cat) => (
+
+              {/* Dribbble 3-Option Sliding Capsule: All | Veg | Non-Veg */}
+              <div className="relative grid grid-cols-3 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow text-xs font-semibold">
+                <div
+                  className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full pointer-events-none transition-colors duration-300"
+                  style={{
+                    width: 'calc((100% - 8px) / 3)',
+                    backgroundColor:
+                      dietFilter === 'veg'
+                        ? '#16A34A'
+                        : dietFilter === 'nonveg'
+                        ? '#DC2626'
+                        : '#000000',
+                    transform: `translateX(${
+                      dietFilter === 'veg' ? 100 : dietFilter === 'nonveg' ? 200 : 0
+                    }%)`
+                  }}
+                />
+                {[
+                  { id: 'everything', label: 'All' },
+                  { id: 'veg', label: 'Veg' },
+                  { id: 'nonveg', label: 'Non-Veg' }
+                ].map((opt) => {
+                  const isActive = dietFilter === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      onClick={() => setDietFilter(opt.id)}
+                      className={`relative z-10 px-3.5 py-1 rounded-full transition-colors duration-300 whitespace-nowrap ${
+                        isActive ? 'text-white' : 'text-neutral-400 hover:text-black'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Active Selected Filter Tags right beside controls */}
+              {selectedCategory !== 'All' && (
                 <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300 active:scale-95 whitespace-nowrap ${
-                    selectedCategory === cat
-                      ? 'bg-black text-white khaozi-capsule-shadow'
-                      : 'bg-white border border-neutral-200/90 text-neutral-500 hover:text-black khaozi-capsule-shadow'
-                  }`}
+                  onClick={() => setSelectedCategory('All')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-black text-white khaozi-capsule-shadow transition-all duration-300 active:scale-95"
                 >
-                  {cat}
+                  <span>{selectedCategory.split(' / ')[0]}</span>
+                  <X className="w-3.5 h-3.5" />
                 </button>
-              ))}
+              )}
+
+              {openOnlyFilter && (
+                <button
+                  onClick={() => setOpenOnlyFilter(false)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-black text-white khaozi-capsule-shadow transition-all duration-300 active:scale-95"
+                >
+                  <span>Open now</span>
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+
+              {/* Filter Popover Sheet */}
+              {isFilterMenuOpen && (
+                <div className="absolute left-0 top-12 w-72 sm:w-80 bg-white border border-neutral-200 rounded-2xl p-4 khaozi-capsule-shadow z-30 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+                      Filter Stalls
+                    </span>
+                    <button
+                      onClick={() => setIsFilterMenuOpen(false)}
+                      className="text-neutral-400 hover:text-black"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div>
+                    <button
+                      onClick={() => setOpenOnlyFilter(!openOnlyFilter)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 ${
+                        openOnlyFilter
+                          ? 'bg-black text-white'
+                          : 'bg-[#F6F6F6] text-neutral-600 hover:text-black'
+                      }`}
+                    >
+                      Open now only
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1 border-t border-neutral-100">
+                    {FOOD_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat}
+                        onClick={() => {
+                          setSelectedCategory(cat);
+                          setIsFilterMenuOpen(false);
+                        }}
+                        className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all duration-300 ${
+                          selectedCategory === cat
+                            ? 'bg-black text-white'
+                            : 'bg-[#F6F6F6] text-neutral-600 hover:text-black'
+                        }`}
+                      >
+                        {cat === 'All' ? 'All Food' : cat.split(' / ')[0]}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -1483,8 +1625,8 @@ export default function App() {
       {/* VIEW 2: FULL-SCREEN LIVE MAP (DEFAULT HOME SCREEN)                   */}
       {/* ==================================================================== */}
       {activeTab === 'map' && (
-        <div className="relative h-[calc(100vh-3.5rem)] w-full overflow-hidden bg-neutral-100">
-          <div ref={mapContainerRef} className="absolute inset-0 z-0" />
+        <div className="relative flex-1 min-h-0 w-full overflow-hidden overscroll-none bg-neutral-100">
+          <div ref={mapContainerRef} className="w-full h-full z-0" />
 
           {/* Bottom-Right Single GPS Button */}
           <div className="absolute bottom-6 right-5 z-20">
@@ -1500,279 +1642,556 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
+      {/* THREE-LINES SLIDE DRAWER (ACCOUNT, SETTINGS, HELP — SPRING PHYSICS)  */}
+      {/* ==================================================================== */}
+      <div
+        className={`fixed inset-0 z-50 transition-opacity duration-300 ${
+          isSideDrawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <div
+          onClick={() => {
+            setIsSideDrawerOpen(false);
+            setIsNotifOpen(false);
+          }}
+          className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
+        />
+        <aside
+          className="absolute top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-2xl p-5 flex flex-col justify-between"
+          style={{
+            transition: 'transform 0.38s cubic-bezier(0.32, 0.72, 0, 1)',
+            transform: isSideDrawerOpen ? 'translateX(0%)' : 'translateX(-105%)'
+          }}
+        >
+          <div className="space-y-5 relative">
+            <div className="flex items-center justify-between">
+              <span className="text-lg font-extrabold tracking-tight">KHAOZI</span>
+
+              {/* Animated Notification Bell + Red Count Badge (replaces X button) */}
+              <div className="relative">
+                <button
+                  onClick={() => {
+                    setBellRingKey((k) => k + 1);
+                    setIsNotifOpen((prev) => !prev);
+                  }}
+                  className="relative w-10 h-10 rounded-full bg-white border border-neutral-200/90 hover:border-black flex items-center justify-center transition-all duration-300 active:scale-90 khaozi-capsule-shadow"
+                  title="Notifications"
+                >
+                  <Bell
+                    key={bellRingKey}
+                    className="w-[18px] h-[18px] text-black khaozi-bell-ring"
+                  />
+                  {unreadNotifCount > 0 && (
+                    <span
+                      key={`badge-${bellRingKey}`}
+                      className="khaozi-badge-pop absolute -top-1 -right-1 min-w-[19px] h-[19px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center border-2 border-white shadow-sm"
+                    >
+                      {unreadNotifCount}
+                    </span>
+                  )}
+                </button>
+
+                {/* Dribbble-style Notification List Popover */}
+                <div
+                  className={`absolute right-0 top-12 w-72 bg-white border border-neutral-200/90 rounded-3xl p-3.5 khaozi-capsule-shadow z-40 origin-top-right transition-all duration-300 ${
+                    isNotifOpen
+                      ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
+                      : 'opacity-0 scale-95 -translate-y-2 pointer-events-none'
+                  }`}
+                  style={{ transitionTimingFunction: 'cubic-bezier(0.32, 0.72, 0, 1)' }}
+                >
+                  <div className="flex items-center justify-between px-1 pb-2.5 border-b border-neutral-100">
+                    <span className="text-xs font-bold text-black">Notifications</span>
+                    {unreadNotifCount > 0 && (
+                      <button
+                        onClick={() =>
+                          setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+                        }
+                        className="text-[11px] font-semibold text-neutral-400 hover:text-black transition-colors"
+                      >
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="divide-y divide-neutral-100 max-h-60 overflow-y-auto">
+                    {notifications.map((item) => (
+                      <button
+                        key={item.id}
+                        onClick={() => {
+                          setNotifications((prev) =>
+                            prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n))
+                          );
+                          setIsNotifOpen(false);
+                          setIsSideDrawerOpen(false);
+                          if (item.vendorId) {
+                            setActiveTab('map');
+                            setSelectedVendorId(item.vendorId);
+                            setActiveSheetTab('overview');
+                          }
+                        }}
+                        className="w-full py-2.5 px-1.5 text-left hover:bg-[#F6F6F6] rounded-2xl transition-colors flex items-start gap-2.5"
+                      >
+                        <span
+                          className={`mt-1.5 w-2 h-2 rounded-full shrink-0 transition-colors ${
+                            item.unread ? 'bg-[#EF4444]' : 'bg-neutral-200'
+                          }`}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-semibold text-black leading-snug">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] text-neutral-500 truncate mt-0.5">
+                            {item.subtitle}
+                          </p>
+                          <p className="text-[10px] text-neutral-400 mt-0.5">{item.time}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Dribbble Vertical Spring-Sliding Capsule Menu: Account | Settings | Help */}
+            <div className="relative flex flex-col bg-white border border-neutral-200/90 rounded-3xl p-1.5 khaozi-capsule-shadow text-xs font-semibold">
+              <div
+                className="khaozi-spring-pill absolute left-1.5 right-1.5 top-1.5 rounded-full bg-black pointer-events-none"
+                style={{
+                  height: 'calc((100% - 12px) / 3)',
+                  transform: `translateY(${
+                    drawerSection === 'settings' ? 100 : drawerSection === 'help' ? 200 : 0
+                  }%)`
+                }}
+              />
+              {[
+                { id: 'account', label: 'Account', icon: User },
+                { id: 'settings', label: 'Settings', icon: Settings },
+                { id: 'help', label: 'Help', icon: HelpCircle }
+              ].map((tab) => {
+                const IconComp = tab.icon;
+                const isSelected = drawerSection === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setDrawerSection(tab.id)}
+                    className={`relative z-10 flex items-center gap-3 px-4 py-3 rounded-full text-left transition-colors duration-300 ${
+                      isSelected ? 'text-white' : 'text-neutral-500 hover:text-black'
+                    }`}
+                  >
+                    <IconComp className="w-4 h-4 shrink-0" />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Drawer Tab Content */}
+            {drawerSection === 'account' && (
+              <div className="space-y-3 text-xs pt-1">
+                {session ? (
+                  <>
+                    <div className="p-4 rounded-2xl bg-[#F6F6F6] space-y-1">
+                      <p className="font-bold text-sm text-black">{session.contact}</p>
+                      <p className="text-neutral-500">
+                        {session.role === 'vendor' ? 'Shopkeeper Account' : 'Customer Account'}
+                      </p>
+                      {session.phone && <p className="text-neutral-500">+91 {session.phone}</p>}
+                    </div>
+                    <button
+                      onClick={() => {
+                        setIsSideDrawerOpen(false);
+                        handleLogout();
+                        setRoleModalView('customer_login');
+                        setShowRoleModal(true);
+                      }}
+                      className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                    >
+                      Log out
+                    </button>
+                  </>
+                ) : (
+                  <div className="p-4 rounded-2xl bg-[#F6F6F6] space-y-3">
+                    <p className="text-neutral-600">Sign in to save carts or manage your stall.</p>
+                    <button
+                      onClick={() => {
+                        setIsSideDrawerOpen(false);
+                        setRoleModalView('customer_login');
+                        setShowRoleModal(true);
+                      }}
+                      className="w-full bg-black text-white font-semibold py-3 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                    >
+                      Sign in
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {drawerSection === 'settings' && (
+              <div className="space-y-3 text-xs pt-1">
+                <div className="p-4 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+                  <div>
+                    <p className="font-semibold text-black">Auto-locate GPS</p>
+                    <p className="text-neutral-500 text-[11px]">Center map on open</p>
+                  </div>
+                  <button
+                    onClick={() => setAutoLocateOnOpen(!autoLocateOnOpen)}
+                    className={`px-3.5 py-1.5 rounded-full font-semibold transition-all duration-300 ${
+                      autoLocateOnOpen ? 'bg-black text-white' : 'bg-white text-neutral-500 border border-neutral-200'
+                    }`}
+                  >
+                    {autoLocateOnOpen ? 'On' : 'Off'}
+                  </button>
+                </div>
+                <div className="p-4 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+                  <div>
+                    <p className="font-semibold text-black">City</p>
+                    <p className="text-neutral-500 text-[11px]">Jaipur, Rajasthan</p>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white text-black font-semibold border border-neutral-200">
+                    Active
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {drawerSection === 'help' && (
+              <div className="space-y-3 text-xs pt-1">
+                <div className="p-4 rounded-2xl bg-[#F6F6F6] space-y-1.5">
+                  <p className="font-semibold text-black">How KHAOZI works</p>
+                  <p className="text-neutral-600 leading-relaxed">
+                    Tap any moving cart pin on the map to check live distance, call, WhatsApp, or get directions.
+                  </p>
+                </div>
+                <a
+                  href="https://wa.me/919876543210?text=Hi%20KHAOZI%20Support"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full text-center bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                >
+                  Chat with Support
+                </a>
+              </div>
+            )}
+          </div>
+
+          <p className="text-[11px] text-neutral-400">KHAOZI Live Street Food</p>
+        </aside>
+      </div>
+
+      {/* ==================================================================== */}
       {/* VIEW 3: VENDOR CONSOLE (MONOCHROME)                                  */}
       {/* ==================================================================== */}
       {activeTab.startsWith('vendor_') && managingVendor && (
-        <main className="max-w-4xl mx-auto px-4 sm:px-8 py-8 space-y-6">
-          {/* Store Status Banner */}
-          <div className="border border-neutral-200 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                Vendor Dashboard
-              </p>
-              <h2 className="text-xl font-bold mt-0.5">{managingVendor.name}</h2>
-              <p className="text-xs text-neutral-600 mt-0.5">{managingVendor.landmark}</p>
-            </div>
-
-            <button
-              onClick={() => handleToggleVendorOnline(managingVendor)}
-              className={`px-5 py-3 rounded-xl text-xs font-bold flex items-center gap-2 transition-colors ${
-                managingVendor.isOnline !== false
-                  ? 'bg-black text-white'
-                  : 'bg-neutral-200 text-neutral-800'
-              }`}
-            >
-              <Power className="w-4 h-4" />
-              <span>{managingVendor.isOnline !== false ? 'Store ONLINE' : 'Store OFFLINE'}</span>
-            </button>
-          </div>
-
+        <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-5">
           {activeTab === 'vendor_gps' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="border border-neutral-200 rounded-2xl p-5 space-y-4 text-xs">
+            <div className="space-y-4 text-xs">
+              <div className="p-5 rounded-2xl border border-neutral-200 flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-base font-bold text-black">{managingVendor.name}</p>
+                  <p className="text-neutral-500 mt-0.5">{managingVendor.landmark}</p>
+                </div>
+                <button
+                  onClick={() => handleToggleVendorOnline(managingVendor)}
+                  className={`px-5 py-2.5 rounded-full font-semibold transition-all duration-300 khaozi-capsule-shadow active:scale-95 ${
+                    managingVendor.isOnline !== false
+                      ? 'bg-black text-white'
+                      : 'bg-[#F6F6F6] text-neutral-600 border border-neutral-200'
+                  }`}
+                >
+                  {managingVendor.isOnline !== false ? 'Online' : 'Offline'}
+                </button>
+              </div>
+
+              <div className="p-5 rounded-2xl border border-neutral-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold">Moving cart live GPS</h3>
+                  <div>
+                    <p className="font-bold text-sm text-black">Live Moving Cart GPS</p>
+                    <p className="text-neutral-500 text-[11px]">
+                      Auto-updates your moving cart pin on customer maps
+                    </p>
+                  </div>
                   <button
-                    type="button"
-                    onClick={() => {
-                      const next = !isLiveTrackingCart;
-                      setIsLiveTrackingCart(next);
-                      showToast(next ? 'Auto-tracking moving cart GPS' : 'Auto-tracking paused');
-                    }}
-                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all khaozi-capsule-shadow ${
-                      isLiveTrackingCart ? 'bg-black text-white' : 'bg-[#F6F6F6] text-neutral-600'
+                    onClick={() => setIsLiveTrackingCart((prev) => !prev)}
+                    className={`px-4 py-2 rounded-full font-semibold transition-all duration-300 khaozi-capsule-shadow active:scale-95 ${
+                      isLiveTrackingCart
+                        ? 'bg-black text-white'
+                        : 'bg-[#F6F6F6] text-black border border-neutral-200'
                     }`}
                   >
-                    {isLiveTrackingCart ? '● Live Moving GPS ON' : 'Auto-Track Cart'}
+                    {isLiveTrackingCart ? 'Tracking Live' : 'Start Auto-Track'}
                   </button>
                 </div>
-                <p className="text-neutral-600">
-                  Keep Auto-Track ON while moving your cart, or tap below whenever you stop at a new chowk.
-                </p>
+
                 <input
                   type="text"
-                  placeholder={`Current chowk / gate (${managingVendor.landmark})`}
+                  placeholder={`Landmark (${managingVendor.landmark})`}
                   value={vendorLandmarkInput}
                   onChange={(e) => setVendorLandmarkInput(e.target.value)}
-                  className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
+                  className="w-full p-3.5 bg-[#F6F6F6] rounded-xl font-medium outline-none"
                 />
                 <button
                   onClick={() => handleVendorImHereBroadcast(managingVendor)}
                   disabled={isBroadcastingGps}
-                  className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform flex items-center justify-center gap-2"
+                  className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
                 >
-                  <Radio className="w-4 h-4" />
-                  <span>{isBroadcastingGps ? 'Updating GPS...' : "I'm Here — Update Cart Spot"}</span>
+                  {isBroadcastingGps ? 'Updating GPS...' : "I'm Here — Pin Current Spot"}
                 </button>
               </div>
 
-              <form onSubmit={handleSaveVendorDetails} className="border border-neutral-200 rounded-2xl p-5 space-y-3 text-xs">
-                <h3 className="text-base font-bold">Hours & Today’s Special</h3>
+              <form
+                onSubmit={handleSaveVendorDetails}
+                className="p-5 rounded-2xl border border-neutral-200 space-y-3"
+              >
+                <p className="font-bold text-sm text-black">Hours & Special</p>
                 <input
                   type="text"
                   placeholder={`Hours (${managingVendor.openingHours})`}
                   value={vendorHoursInput}
                   onChange={(e) => setVendorHoursInput(e.target.value)}
-                  className="w-full p-3 bg-[#F5F5F5] rounded-xl outline-none"
+                  className="w-full p-3.5 bg-[#F6F6F6] rounded-xl outline-none"
                 />
                 <input
                   type="text"
                   placeholder={`Today's special (${managingVendor.todaysSpecial})`}
                   value={vendorSpecialInput}
                   onChange={(e) => setVendorSpecialInput(e.target.value)}
-                  className="w-full p-3 bg-[#F5F5F5] rounded-xl outline-none"
+                  className="w-full p-3.5 bg-[#F6F6F6] rounded-xl outline-none"
                 />
-                <label className="block w-full p-3 bg-[#F5F5F5] rounded-xl text-center font-semibold cursor-pointer">
-                  Upload stall photo
+                <label className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F6F6F6] font-semibold cursor-pointer">
+                  <span>Upload Stall Photo</span>
                   <input type="file" accept="image/*" onChange={handleVendorPhotoUpload} className="hidden" />
                 </label>
-                <button type="submit" className="w-full bg-black text-white font-semibold py-3 rounded-xl">
-                  Save changes
+                <button
+                  type="submit"
+                  className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                >
+                  Save Details
                 </button>
               </form>
             </div>
           )}
 
           {activeTab === 'vendor_menu' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
-              <div className="border border-neutral-200 rounded-2xl p-5 space-y-4">
-                <h3 className="text-base font-bold">Menu items</h3>
-                <form onSubmit={handleAddMenuItem} className="flex gap-2">
+            <div className="space-y-4 text-xs">
+              <form
+                onSubmit={handleAddMenuItem}
+                className="p-5 rounded-2xl border border-neutral-200 space-y-3"
+              >
+                <p className="font-bold text-sm text-black">Menu Items</p>
+                <div className="flex gap-2">
                   <input
                     type="text"
+                    required
                     placeholder="Item name"
                     value={newMenuItemName}
                     onChange={(e) => setNewMenuItemName(e.target.value)}
-                    className="flex-1 p-3 bg-[#F5F5F5] rounded-xl outline-none"
+                    className="flex-1 p-3 bg-[#F6F6F6] rounded-xl outline-none"
                   />
                   <input
                     type="number"
+                    required
                     placeholder="₹"
                     value={newMenuItemPrice}
                     onChange={(e) => setNewMenuItemPrice(e.target.value)}
-                    className="w-20 p-3 bg-[#F5F5F5] rounded-xl outline-none"
+                    className="w-24 p-3 bg-[#F6F6F6] rounded-xl outline-none"
                   />
-                  <button type="submit" className="bg-black text-white font-semibold px-4 rounded-xl">
+                  <button
+                    type="submit"
+                    className="bg-black text-white font-semibold px-5 rounded-full khaozi-capsule-shadow"
+                  >
                     Add
                   </button>
-                </form>
-                <div className="space-y-2">
+                </div>
+                <div className="divide-y divide-neutral-100">
                   {(managingVendor.menu || []).map((item, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-3 bg-[#F5F5F5] rounded-xl font-semibold">
-                      <span>{item.name} — ₹{item.price}</span>
-                      <button onClick={() => handleRemoveMenuItem(idx)} className="text-neutral-500 hover:text-black">
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                    <div key={idx} className="py-2.5 flex items-center justify-between">
+                      <span className="font-medium text-black">{item.name}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="font-bold">₹{item.price}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveMenuItem(idx)}
+                          className="text-neutral-400 hover:text-black"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
-              </div>
+              </form>
 
-              <div className="border border-neutral-200 rounded-2xl p-5 space-y-4">
-                <h3 className="text-base font-bold">Publish a deal</h3>
-                <form onSubmit={handlePublishOffer} className="space-y-2.5">
+              <form
+                onSubmit={handlePublishOffer}
+                className="p-5 rounded-2xl border border-neutral-200 space-y-3"
+              >
+                <p className="font-bold text-sm text-black">Publish Deal</p>
+                <input
+                  type="text"
+                  required
+                  placeholder="Offer title"
+                  value={newOfferTitle}
+                  onChange={(e) => setNewOfferTitle(e.target.value)}
+                  className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
+                />
+                <div className="grid grid-cols-2 gap-2">
                   <input
                     type="text"
-                    placeholder="Offer title (e.g. 2 Extra Golgappe Free)"
-                    value={newOfferTitle}
-                    onChange={(e) => setNewOfferTitle(e.target.value)}
-                    className="w-full p-3 bg-[#F5F5F5] rounded-xl outline-none"
+                    required
+                    placeholder="Badge (e.g. ₹20 OFF)"
+                    value={newOfferDiscount}
+                    onChange={(e) => setNewOfferDiscount(e.target.value)}
+                    className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
                   />
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      placeholder="Badge (e.g. ₹20 OFF)"
-                      value={newOfferDiscount}
-                      onChange={(e) => setNewOfferDiscount(e.target.value)}
-                      className="p-3 bg-[#F5F5F5] rounded-xl outline-none"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Code (e.g. KHAOZI)"
-                      value={newOfferCode}
-                      onChange={(e) => setNewOfferCode(e.target.value)}
-                      className="p-3 bg-[#F5F5F5] rounded-xl outline-none"
-                    />
-                  </div>
-                  <button type="submit" className="w-full bg-black text-white font-semibold py-3 rounded-xl">
-                    Publish deal
-                  </button>
-                </form>
-              </div>
+                  <input
+                    type="text"
+                    placeholder="Code (e.g. KHAOZI20)"
+                    value={newOfferCode}
+                    onChange={(e) => setNewOfferCode(e.target.value)}
+                    className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow"
+                >
+                  Publish Offer
+                </button>
+              </form>
             </div>
           )}
 
           {activeTab === 'vendor_qr' && (
-            <div className="border border-neutral-200 rounded-2xl p-8 text-center max-w-md mx-auto space-y-4">
-              <QrCode className="w-24 h-24 mx-auto text-black" />
-              <h3 className="text-lg font-bold">{managingVendor.name}</h3>
-              <p className="text-xs text-neutral-600">
-                Scan to check our live location & today’s menu on KHAOZI.
-              </p>
+            <div className="p-6 rounded-2xl border border-neutral-200 text-center space-y-4 text-xs">
+              <QrCode className="w-16 h-16 mx-auto text-black" />
+              <div>
+                <p className="text-base font-bold text-black">{managingVendor.name}</p>
+                <p className="text-neutral-500 mt-0.5">{managingVendor.landmark}</p>
+              </div>
               <button
                 onClick={() => window.print()}
-                className="bg-black text-white text-xs font-semibold px-6 py-3 rounded-xl"
+                className="bg-black text-white font-semibold px-6 py-3 rounded-full khaozi-capsule-shadow"
               >
-                Print cart QR poster
+                Print Stall QR
               </button>
             </div>
           )}
 
           {activeTab === 'vendor_stats' && (
-            <div className="grid grid-cols-3 gap-4">
-              {[
-                { label: 'Profile Views', value: managingVendor.profileViews || 0 },
-                { label: 'Directions Tapped', value: managingVendor.directionRequests || 0 },
-                { label: 'Saved by Foodies', value: managingVendor.followersCount || 0 }
-              ].map((stat) => (
-                <div key={stat.label} className="border border-neutral-200 rounded-2xl p-5">
-                  <p className="text-xs text-neutral-500">{stat.label}</p>
-                  <p className="text-2xl font-bold mt-1">{stat.value}</p>
-                </div>
-              ))}
+            <div className="grid grid-cols-3 gap-3 text-center text-xs">
+              <div className="p-5 rounded-2xl border border-neutral-200">
+                <p className="text-2xl font-extrabold text-black">{managingVendor.profileViews || 0}</p>
+                <p className="text-neutral-500 mt-1">Views</p>
+              </div>
+              <div className="p-5 rounded-2xl border border-neutral-200">
+                <p className="text-2xl font-extrabold text-black">
+                  {managingVendor.directionRequests || 0}
+                </p>
+                <p className="text-neutral-500 mt-1">Directions</p>
+              </div>
+              <div className="p-5 rounded-2xl border border-neutral-200">
+                <p className="text-2xl font-extrabold text-black">{managingVendor.followersCount || 0}</p>
+                <p className="text-neutral-500 mt-1">Saved</p>
+              </div>
             </div>
           )}
         </main>
       )}
 
       {/* ==================================================================== */}
-      {/* STALL DETAIL MODAL (CLEAN UBER MONOCHROME SHEET)                     */}
+      {/* STALL DETAIL POPUP SHEET (LOCATION, CALL, WHATSAPP, MENU, REVIEWS)   */}
       {/* ==================================================================== */}
       {selectedVendor && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-            <div className="relative h-48 bg-neutral-900 shrink-0">
-              <img src={selectedVendor.photoUrl} alt={selectedVendor.name} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[88vh] flex flex-col">
+            <div className="relative h-44 bg-neutral-100 shrink-0">
+              <img
+                src={selectedVendor.photoUrl}
+                alt={selectedVendor.name}
+                className={`w-full h-full object-cover ${
+                  selectedVendor.isOnline === false ? 'grayscale opacity-75' : ''
+                }`}
+              />
               <button
                 onClick={() => setSelectedVendorId(null)}
-                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-black flex items-center justify-center"
+                className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/95 text-black flex items-center justify-center khaozi-capsule-shadow"
               >
                 <X className="w-4 h-4" />
               </button>
-              <div className="absolute bottom-4 left-5 right-5 text-white">
-                <div className="flex items-center gap-2 text-xs font-medium text-white/80 mb-1">
-                  <span>{selectedVendor.isOnline !== false ? 'Open now' : 'Offline'}</span>
-                  <span>•</span>
-                  <span>{selectedVendor.rating} ★</span>
-                </div>
-                <h3 className="text-xl font-bold">{selectedVendor.name}</h3>
+              <div className="absolute bottom-3 left-4 bg-white/95 backdrop-blur-sm px-3.5 py-1 rounded-full text-[11px] font-semibold text-black khaozi-capsule-shadow">
+                {selectedVendor.isOnline !== false
+                  ? userLocation
+                    ? `${calculateDistanceKm(
+                        userLocation.lat,
+                        userLocation.lng,
+                        selectedVendor.lat,
+                        selectedVendor.lng
+                      ).toFixed(1)} km away`
+                    : `${selectedVendor.rating} ★`
+                  : 'Offline'}
               </div>
             </div>
 
-            <div className="px-5 py-3.5 border-b border-neutral-200 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
-              <button
-                onClick={() => handleGetDirections(selectedVendor)}
-                className="bg-black text-white font-semibold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 shrink-0 khaozi-capsule-shadow active:scale-95 transition-transform"
-              >
-                <MapPin className="w-3.5 h-3.5" />
-                <span>Location</span>
-              </button>
-              {selectedVendor.phone && selectedVendor.phone !== '9000000000' && (
-                <>
+            <div className="p-5 space-y-4 overflow-y-auto text-xs">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                    {selectedVendor.category}
+                  </p>
+                  <h3 className="text-lg font-extrabold text-black mt-0.5">{selectedVendor.name}</h3>
+                  <p className="text-neutral-600 mt-0.5">{selectedVendor.landmark}</p>
+                </div>
+                <button
+                  onClick={(e) => toggleFollowVendor(selectedVendor.id, e)}
+                  className={`px-4 py-2 rounded-full font-semibold transition-all duration-300 khaozi-capsule-shadow shrink-0 ${
+                    followedVendorIds.includes(selectedVendor.id)
+                      ? 'bg-black text-white'
+                      : 'bg-white border border-neutral-200 text-black'
+                  }`}
+                >
+                  {followedVendorIds.includes(selectedVendor.id) ? 'Saved' : 'Save'}
+                </button>
+              </div>
+
+              {/* Action Capsule Pills: Location, Call, WhatsApp */}
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  onClick={() => handleGetDirections(selectedVendor)}
+                  className="bg-black text-white font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-transform"
+                >
+                  <MapPin className="w-3.5 h-3.5" />
+                  <span>Location</span>
+                </button>
+
+                {selectedVendor.phone && (
                   <a
                     href={`tel:+91${selectedVendor.phone.replace(/\D/g, '')}`}
-                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 shrink-0 khaozi-capsule-shadow active:scale-95 transition-all"
+                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-transform"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     <span>Call</span>
                   </a>
+                )}
+
+                {selectedVendor.phone && (
                   <a
                     href={`https://wa.me/91${selectedVendor.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                      `Hi ${selectedVendor.name}, I saw your cart on KHAOZI!`
+                      `Hi ${selectedVendor.name}, are you open right now?`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 shrink-0 khaozi-capsule-shadow active:scale-95 transition-all"
+                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-transform"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
                     <span>WhatsApp</span>
                   </a>
-                </>
-              )}
-              <button
-                onClick={(e) => toggleFollowVendor(selectedVendor.id, e)}
-                className="bg-[#F6F6F6] hover:bg-neutral-200 text-black font-semibold px-4 py-2 rounded-full text-xs shrink-0 transition-colors"
-              >
-                {followedVendorIds.includes(selectedVendor.id) ? 'Saved' : 'Save'}
-              </button>
-              <button
-                onClick={(e) => handleShareStall(selectedVendor, e)}
-                className="bg-[#F6F6F6] hover:bg-neutral-200 text-black font-semibold px-4 py-2 rounded-full text-xs shrink-0 transition-colors"
-              >
-                Share
-              </button>
-              <button
-                onClick={() => setReportModalVendor(selectedVendor)}
-                className="bg-[#F6F6F6] hover:bg-neutral-200 text-black font-semibold px-4 py-2 rounded-full text-xs shrink-0 transition-colors"
-              >
-                Report
-              </button>
-            </div>
+                )}
+              </div>
 
-            {/* DRIBBBLE-STYLE SLIDING CAPSULE TABS IN SHEET */}
-            <div className="px-5 py-2.5 border-b border-neutral-200 shrink-0">
-              <div className="relative grid grid-cols-3 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow text-xs font-semibold">
+              {/* Sliding Pill Tabs: Overview | Menu | Reviews */}
+              <div className="relative grid grid-cols-3 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow font-semibold">
                 <div
                   className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
                   style={{
@@ -1791,13 +2210,82 @@ export default function App() {
                     key={tab.id}
                     onClick={() => setActiveSheetTab(tab.id)}
                     className={`relative z-10 py-1.5 rounded-full transition-colors duration-300 ${
-                      activeSheetTab === tab.id ? 'text-white' : 'text-neutral-400 hover:text-neutral-800'
+                      activeSheetTab === tab.id ? 'text-white' : 'text-neutral-400 hover:text-black'
                     }`}
                   >
                     {tab.label}
                   </button>
                 ))}
               </div>
+
+              {activeSheetTab === 'overview' && (
+                <div className="space-y-2.5">
+                  <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+                    <span className="text-neutral-500">Hours</span>
+                    <span className="font-semibold text-black">{selectedVendor.openingHours}</span>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+                    <span className="text-neutral-500">Special</span>
+                    <span className="font-semibold text-black">{selectedVendor.todaysSpecial}</span>
+                  </div>
+                  <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+                    <span className="text-neutral-500">Live Status</span>
+                    <span className="font-semibold text-black">
+                      {formatFreshness(selectedVendor.lastLocationUpdatedAt, nowMs).text}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => setReportModalVendor(selectedVendor)}
+                    className="text-[11px] font-semibold text-neutral-400 hover:text-black pt-1"
+                  >
+                    Report wrong location or issue
+                  </button>
+                </div>
+              )}
+
+              {activeSheetTab === 'menu' && (
+                <div className="divide-y divide-neutral-100">
+                  {(selectedVendor.menu || []).map((item, idx) => (
+                    <div key={idx} className="py-2.5 flex items-center justify-between">
+                      <span className="font-medium text-black">{item.name}</span>
+                      <span className="font-bold text-black">₹{item.price}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeSheetTab === 'reviews' && (
+                <div className="space-y-3">
+                  <form onSubmit={handleAddCustomerReview} className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Write a quick review..."
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      className="flex-1 p-3 bg-[#F6F6F6] rounded-full outline-none"
+                    />
+                    <button
+                      type="submit"
+                      className="bg-black text-white font-semibold px-4 rounded-full khaozi-capsule-shadow"
+                    >
+                      Post
+                    </button>
+                  </form>
+                  {(selectedVendor.reviews || []).length === 0 ? (
+                    <p className="text-neutral-400 text-center py-3">No reviews yet.</p>
+                  ) : (
+                    (selectedVendor.reviews || []).map((rev) => (
+                      <div key={rev.id} className="p-3.5 rounded-2xl bg-[#F6F6F6] space-y-1">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-black">{rev.userName}</span>
+                          <span className="text-neutral-400 text-[11px]">{rev.createdAt}</span>
+                        </div>
+                        <p className="text-neutral-700">{rev.comment}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </div>
