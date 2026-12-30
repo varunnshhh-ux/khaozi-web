@@ -285,9 +285,6 @@ export default function App() {
     safeStorage.get(FOLLOWS_KEY, ['v_1'])
   );
 
-  // Map Style: 'street' | 'satellite'
-  const [mapLayerMode, setMapLayerMode] = useState('street');
-
   // Dietary Preference: 'everything' | 'veg' | 'nonveg'
   const [dietFilter, setDietFilter] = useState('everything');
 
@@ -343,13 +340,6 @@ export default function App() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
   const [reviewPhotoUrl, setReviewPhotoUrl] = useState('');
-  const [showSuggestModal, setShowSuggestModal] = useState(false);
-  const [suggestForm, setSuggestForm] = useState({
-    name: '',
-    category: 'Golgappe / Pani Puri',
-    landmark: '',
-    isVeg: true
-  });
   const [pendingDirectionVendor, setPendingDirectionVendor] = useState(null);
   const [reportModalVendor, setReportModalVendor] = useState(null);
   const [reportReason, setReportReason] = useState('Wrong / Old Location');
@@ -385,7 +375,6 @@ export default function App() {
         : [
             { id: 'map', label: t('liveMap') },
             { id: 'home', label: t('discover') },
-            { id: 'offers', label: t('offers') },
             {
               id: 'saved',
               label: `${t('saved')}${followedVendorIds.length ? ` (${followedVendorIds.length})` : ''}`
@@ -602,7 +591,7 @@ export default function App() {
     };
   }, [searchQuery, userLocation.lat, userLocation.lng]);
 
-  // Initialize Clean Monochrome / Satellite Leaflet Map on 'map' view
+  // Initialize Clean Monochrome Leaflet Map on 'map' view
   useEffect(() => {
     if (!mapReady || !window.L || activeTab !== 'map' || !mapContainerRef.current) return;
 
@@ -626,26 +615,6 @@ export default function App() {
     }
 
     const map = leafletMapRef.current;
-
-    // Switch between Street (Monochrome) and Satellite view
-    if (tileLayerRef.current) {
-      map.removeLayer(tileLayerRef.current);
-    }
-    if (mapLayerMode === 'satellite') {
-      tileLayerRef.current = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        {
-          attribution: '&copy; Esri Satellite',
-          maxZoom: 19
-        }
-      ).addTo(map);
-    } else {
-      tileLayerRef.current = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap',
-        maxZoom: 19,
-        className: 'khaozi-mono-tiles'
-      }).addTo(map);
-    }
 
     // Render / smoothly move User Live GPS Pulse Marker
     const userPulseIcon = L.divIcon({
@@ -726,7 +695,7 @@ export default function App() {
     });
 
     setTimeout(() => map.invalidateSize(), 100);
-  }, [mapReady, activeTab, mapLayerMode, processedVendors, userLocation, selectedVendorId]);
+  }, [mapReady, activeTab, processedVendors, userLocation, selectedVendorId]);
 
   useEffect(() => {
     return () => {
@@ -1046,42 +1015,6 @@ export default function App() {
       if (typeof reader.result === 'string') setReviewPhotoUrl(reader.result);
     };
     reader.readAsDataURL(file);
-  };
-
-  const handleSuggestNewStall = (e) => {
-    e.preventDefault();
-    if (!suggestForm.name.trim() || !suggestForm.landmark.trim()) return;
-    const suggested = {
-      id: `v_${Date.now()}`,
-      name: suggestForm.name.trim(),
-      ownerName: 'Community',
-      phone: '9000000000',
-      category: suggestForm.category,
-      landmark: suggestForm.landmark.trim(),
-      lat: (userLocation?.lat || 26.89) + (Math.random() - 0.5) * 0.02,
-      lng: (userLocation?.lng || 75.81) + (Math.random() - 0.5) * 0.02,
-      isVeg: suggestForm.isVeg,
-      isOnline: true,
-      openingHours: '5:00 PM – 10:00 PM',
-      todaysSpecial: 'Community Spotted Cart',
-      hygieneTags: ['Pocket Friendly'],
-      photoUrl: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80',
-      rating: 4.7,
-      followersCount: 1,
-      crowdStatus: 'No Wait',
-      planType: 'REGULAR_399',
-      subscriptionStatus: 'trial_active',
-      lastLocationUpdatedAt: Date.now(),
-      profileViews: 1,
-      directionRequests: 0,
-      menu: [{ name: `Popular ${suggestForm.category}`, price: 40 }],
-      offers: [],
-      reviews: []
-    };
-    persistVendors([suggested, ...vendors]);
-    setSuggestForm({ name: '', category: 'Golgappe / Pani Puri', landmark: '', isVeg: true });
-    setShowSuggestModal(false);
-    showToast('Stall added to live map');
   };
 
   // Vendor Controls
@@ -1553,166 +1486,21 @@ export default function App() {
         <div className="relative h-[calc(100vh-3.5rem)] w-full overflow-hidden bg-neutral-100">
           <div ref={mapContainerRef} className="absolute inset-0 z-0" />
 
-          {/* Bottom-Right Map Controls: Dribbble Sliding Capsule (Map | Satellite) + GPS + Spot Cart */}
-          <div className="absolute bottom-32 right-3 z-20 flex flex-col items-end gap-2.5">
-            {/* Exact Dribbble-style Dual Sliding Pill Switcher */}
-            <div className="relative grid grid-cols-2 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow w-44">
-              <div
-                className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
-                style={{
-                  width: 'calc(50% - 4px)',
-                  transform: mapLayerMode === 'satellite' ? 'translateX(100%)' : 'translateX(0%)'
-                }}
-              />
-              <button
-                onClick={() => setMapLayerMode('street')}
-                className={`relative z-10 py-1.5 rounded-full text-xs font-semibold transition-colors duration-300 ${
-                  mapLayerMode === 'street' ? 'text-white' : 'text-neutral-400 hover:text-neutral-700'
-                }`}
-              >
-                Map
-              </button>
-              <button
-                onClick={() => setMapLayerMode('satellite')}
-                className={`relative z-10 py-1.5 rounded-full text-xs font-semibold transition-colors duration-300 ${
-                  mapLayerMode === 'satellite' ? 'text-white' : 'text-neutral-400 hover:text-neutral-700'
-                }`}
-              >
-                Satellite
-              </button>
-            </div>
-
+          {/* Bottom-Right Single GPS Button */}
+          <div className="absolute bottom-6 right-5 z-20">
             <button
               onClick={() => triggerDeviceLocationAccess()}
-              className="bg-white border border-neutral-200/90 hover:border-neutral-300 active:scale-95 transition-all khaozi-capsule-shadow p-3 rounded-full text-black"
+              className="bg-white border border-neutral-200/90 hover:border-black active:scale-95 transition-all khaozi-capsule-shadow p-3.5 rounded-full text-black"
               title="My Location"
             >
-              <Crosshair className={`w-4 h-4 ${isLocatingUser ? 'animate-spin' : ''}`} />
+              <Crosshair className={`w-5 h-5 ${isLocatingUser ? 'animate-spin' : ''}`} />
             </button>
-
-            <button
-              onClick={() => setShowSuggestModal(true)}
-              className="bg-black text-white hover:bg-neutral-800 active:scale-95 transition-all khaozi-capsule-shadow p-3 rounded-full"
-              title="Add a Street Cart"
-            >
-              <MessageSquarePlus className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Bottom Horizontal Nearby Food Options */}
-          <div className="absolute bottom-3 left-3 right-3 z-20 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
-            {processedVendors.map((v) => {
-              const isOnline = v.isOnline !== false;
-              return (
-                <div
-                  key={v.id}
-                  onClick={() => {
-                    setSelectedVendorId(v.id);
-                    setActiveSheetTab('overview');
-                    if (leafletMapRef.current) {
-                      leafletMapRef.current.flyTo([v.lat, v.lng], 15, { duration: 0.4 });
-                    }
-                  }}
-                  className={`min-w-[260px] border rounded-2xl p-3 khaozi-capsule-shadow cursor-pointer transition-all flex items-center justify-between gap-3 ${
-                    !isOnline
-                      ? 'bg-neutral-200/90 border-neutral-300 text-neutral-500 grayscale'
-                      : selectedVendorId === v.id
-                      ? 'bg-white border-black ring-1 ring-black'
-                      : 'bg-white border-neutral-200'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <img
-                      src={v.photoUrl}
-                      alt={v.name}
-                      className="w-12 h-12 rounded-xl object-cover shrink-0 bg-neutral-100"
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-500">
-                        {isOnline && v.distanceKm !== null && (
-                          <>
-                            <span>{v.distanceKm.toFixed(1)} km</span>
-                            <span>•</span>
-                          </>
-                        )}
-                        <span>{v.category.split(' / ')[0]}</span>
-                      </div>
-                      <p className={`font-bold text-xs truncate mt-0.5 ${isOnline ? 'text-black' : 'text-neutral-600'}`}>
-                        {v.name}
-                      </p>
-                      <p className="text-[11px] text-neutral-500 truncate">{v.landmark}</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleGetDirections(v);
-                    }}
-                    className={`p-2.5 rounded-full shrink-0 transition-transform active:scale-95 ${
-                      isOnline ? 'bg-black text-white' : 'bg-neutral-400 text-white'
-                    }`}
-                    title="Directions"
-                  >
-                    <Navigation className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              );
-            })}
           </div>
         </div>
       )}
 
       {/* ==================================================================== */}
-      {/* VIEW 3: DEALS                                                        */}
-      {/* ==================================================================== */}
-      {activeTab === 'offers' && (
-        <main className="max-w-5xl mx-auto px-4 sm:px-8 py-10 space-y-6">
-          <div className="space-y-1">
-            <h2 className="text-2xl font-bold tracking-tight">Today’s street deals</h2>
-            <p className="text-xs text-neutral-500">Show the coupon code directly at the cart counter.</p>
-          </div>
-
-          {allOffers.length === 0 ? (
-            <div className="border border-neutral-200 rounded-2xl p-10 text-center text-xs text-neutral-500">
-              No active deals right now.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {allOffers.map((offer) => (
-                <div
-                  key={offer.id}
-                  className="border border-neutral-200 rounded-2xl p-5 flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="bg-black text-white text-[11px] font-bold px-2.5 py-1 rounded-md">
-                        {offer.discount}
-                      </span>
-                      <span className="font-mono text-xs font-bold border border-dashed border-black px-2.5 py-1 rounded">
-                        {offer.code}
-                      </span>
-                    </div>
-                    <h3 className="text-base font-bold pt-1">{offer.title}</h3>
-                    <p className="text-xs text-neutral-600">{offer.description}</p>
-                    <p className="text-xs font-semibold text-neutral-500 pt-1">
-                      At {offer.vendor.name} • {offer.vendor.landmark}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => handleGetDirections(offer.vendor)}
-                    className="w-full bg-black text-white text-xs font-semibold py-2.5 rounded-lg"
-                  >
-                    Navigate to cart
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </main>
-      )}
-
-      {/* ==================================================================== */}
-      {/* VIEW 4: VENDOR CONSOLE (MONOCHROME)                                  */}
+      {/* VIEW 3: VENDOR CONSOLE (MONOCHROME)                                  */}
       {/* ==================================================================== */}
       {activeTab.startsWith('vendor_') && managingVendor && (
         <main className="max-w-4xl mx-auto px-4 sm:px-8 py-8 space-y-6">
@@ -2011,162 +1799,6 @@ export default function App() {
                 ))}
               </div>
             </div>
-
-            <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
-              {activeSheetTab === 'overview' && (
-                <>
-                  <div className="space-y-1">
-                    <p className="text-neutral-500 font-medium">Location</p>
-                    <p className="font-semibold text-sm text-black">{selectedVendor.landmark}</p>
-                    <p className="text-neutral-500">
-                      {formatFreshness(selectedVendor.lastLocationUpdatedAt, nowMs).text}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-neutral-500 font-medium">Hours</p>
-                    <p className="font-semibold text-black">{selectedVendor.openingHours}</p>
-                  </div>
-                  {selectedVendor.todaysSpecial && (
-                    <div className="p-3.5 rounded-xl bg-[#F6F6F6]">
-                      <p className="text-neutral-500 font-medium">Today’s special</p>
-                      <p className="font-semibold text-black mt-0.5">{selectedVendor.todaysSpecial}</p>
-                    </div>
-                  )}
-                </>
-              )}
-
-              {activeSheetTab === 'menu' && (
-                <div className="space-y-2">
-                  {(selectedVendor.menu || []).map((m, idx) => (
-                    <div key={idx} className="flex justify-between p-3.5 rounded-xl bg-[#F6F6F6] font-semibold">
-                      <span>{m.name}</span>
-                      <span>₹{m.price}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {activeSheetTab === 'reviews' && (
-                <div className="space-y-3">
-                  <form onSubmit={handleAddCustomerReview} className="space-y-2 bg-[#F6F6F6] p-3.5 rounded-xl">
-                    <div className="flex items-center justify-between">
-                      <select
-                        value={reviewRating}
-                        onChange={(e) => setReviewRating(Number(e.target.value))}
-                        className="bg-white rounded-lg px-2.5 py-1.5 font-semibold"
-                      >
-                        <option value={5}>5.0 ★</option>
-                        <option value={4}>4.0 ★</option>
-                        <option value={3}>3.0 ★</option>
-                      </select>
-                      <label className="cursor-pointer bg-white px-3 py-1.5 rounded-lg font-semibold">
-                        {reviewPhotoUrl ? 'Photo attached' : 'Add photo'}
-                        <input type="file" accept="image/*" onChange={handleReviewPhotoUpload} className="hidden" />
-                      </label>
-                    </div>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        placeholder="Write a quick review..."
-                        value={reviewComment}
-                        onChange={(e) => setReviewComment(e.target.value)}
-                        className="flex-1 bg-white rounded-lg px-3 py-2 outline-none"
-                      />
-                      <button type="submit" className="bg-black text-white font-semibold px-4 rounded-lg">
-                        Post
-                      </button>
-                    </div>
-                  </form>
-
-                  {(selectedVendor.reviews || []).map((rev) => (
-                    <div key={rev.id} className="p-3.5 rounded-xl border border-neutral-200 space-y-1.5">
-                      <div className="flex items-center justify-between font-semibold">
-                        <span>{rev.userName}</span>
-                        <span>{rev.rating} ★</span>
-                      </div>
-                      <p className="text-neutral-600">{rev.comment}</p>
-                      {rev.photoUrl && (
-                        <img src={rev.photoUrl} alt="Review" className="w-20 h-20 rounded-lg object-cover" />
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* SUGGEST CART MODAL */}
-      {showSuggestModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl text-xs">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold">Add a street cart</h3>
-              <button onClick={() => setShowSuggestModal(false)}>
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <form onSubmit={handleSuggestNewStall} className="space-y-3">
-              <input
-                type="text"
-                required
-                placeholder="Stall name"
-                value={suggestForm.name}
-                onChange={(e) => setSuggestForm({ ...suggestForm, name: e.target.value })}
-                className="w-full p-3 bg-[#F6F6F6] rounded-lg outline-none"
-              />
-              <select
-                value={suggestForm.category}
-                onChange={(e) => setSuggestForm({ ...suggestForm, category: e.target.value })}
-                className="w-full p-3 bg-[#F6F6F6] rounded-lg outline-none"
-              >
-                {FOOD_CATEGORIES.filter((c) => c !== 'All').map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                required
-                placeholder="Landmark / Chowk"
-                value={suggestForm.landmark}
-                onChange={(e) => setSuggestForm({ ...suggestForm, landmark: e.target.value })}
-                className="w-full p-3 bg-[#F6F6F6] rounded-lg outline-none"
-              />
-              {/* Dribbble-style Dual Sliding Pill for Veg / Non-Veg */}
-              <div className="relative grid grid-cols-2 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow">
-                <div
-                  className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
-                  style={{
-                    width: 'calc(50% - 4px)',
-                    transform: !suggestForm.isVeg ? 'translateX(100%)' : 'translateX(0%)'
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setSuggestForm({ ...suggestForm, isVeg: true })}
-                  className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
-                    suggestForm.isVeg ? 'text-white' : 'text-neutral-400'
-                  }`}
-                >
-                  Pure Veg
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSuggestForm({ ...suggestForm, isVeg: false })}
-                  className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
-                    !suggestForm.isVeg ? 'text-white' : 'text-neutral-400'
-                  }`}
-                >
-                  Non-Veg
-                </button>
-              </div>
-              <button type="submit" className="w-full bg-black text-white font-semibold py-3 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform">
-                Pin on map
-              </button>
-            </form>
           </div>
         </div>
       )}
