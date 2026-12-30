@@ -312,7 +312,6 @@ export default function App() {
   const [showRoleModal, setShowRoleModal] = useState(() => !safeStorage.get(SESSION_KEY, null));
   const [roleModalView, setRoleModalView] = useState('customer_login');
   const [vendorSubMode, setVendorSubMode] = useState('login'); // 'login' | 'register'
-  const [switchRoleLogoutWarning, setSwitchRoleLogoutWarning] = useState(false);
 
   // Customer Login
   const [customerName, setCustomerName] = useState('');
@@ -645,6 +644,28 @@ export default function App() {
         attribution: '&copy; OpenStreetMap',
         maxZoom: 19,
         className: 'khaozi-mono-tiles'
+      }).addTo(map);
+    }
+
+    // Render / smoothly move User Live GPS Pulse Marker
+    const userPulseIcon = L.divIcon({
+      className: 'khaozi-user-gps',
+      html: `
+        <div style="position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center;">
+          <span style="position:absolute;inset:0;border-radius:9999px;background:rgba(0,0,0,0.22);animation:ping 1.8s cubic-bezier(0,0,0.2,1) infinite;"></span>
+          <span style="position:relative;width:13px;height:13px;border-radius:9999px;background:#000000;border:2.5px solid #FFFFFF;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></span>
+        </div>
+      `,
+      iconSize: [22, 22],
+      iconAnchor: [11, 11]
+    });
+
+    if (userMarkerRef.current) {
+      userMarkerRef.current.setLatLng([userLocation.lat, userLocation.lng]);
+    } else {
+      userMarkerRef.current = L.marker([userLocation.lat, userLocation.lng], {
+        icon: userPulseIcon,
+        zIndexOffset: 1000
       }).addTo(map);
     }
 
@@ -1166,10 +1187,10 @@ export default function App() {
       className="min-h-screen bg-white text-black antialiased selection:bg-black selection:text-white"
       style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
-      {/* Grayscale CSS for Uber-like clean monochrome map tiles */}
+      {/* Grayscale CSS for clean monochrome map tiles with sharp black road lines */}
       <style>{`
         .khaozi-mono-tiles {
-          filter: grayscale(100%) contrast(1.04) brightness(1.02);
+          filter: grayscale(100%) contrast(1.22) brightness(1.03);
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -1205,7 +1226,6 @@ export default function App() {
               {/* Enlarged black dot next to KHAOZI acts directly as the Profile button */}
               <button
                 onClick={() => {
-                  setSwitchRoleLogoutWarning(false);
                   setRoleModalView(session?.role === 'vendor' ? 'vendor_login' : 'customer_login');
                   setShowRoleModal(true);
                 }}
@@ -2181,54 +2201,8 @@ export default function App() {
                   </p>
                 </div>
 
-                {/* Dribbble Sliding Capsule Role Switcher (Requires Logout first) */}
-                <div className="space-y-2">
-                  <p className="text-[11px] font-semibold text-neutral-500">Switch account role</p>
-                  <div className="relative grid grid-cols-2 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow">
-                    <div
-                      className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
-                      style={{
-                        width: 'calc(50% - 4px)',
-                        transform: session.role === 'vendor' ? 'translateX(100%)' : 'translateX(0%)'
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (session.role !== 'customer') setSwitchRoleLogoutWarning(true);
-                      }}
-                      className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
-                        session.role === 'customer' ? 'text-white' : 'text-neutral-400 hover:text-black'
-                      }`}
-                    >
-                      As a Customer
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (session.role !== 'vendor') setSwitchRoleLogoutWarning(true);
-                      }}
-                      className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
-                        session.role === 'vendor' ? 'text-white' : 'text-neutral-400 hover:text-black'
-                      }`}
-                    >
-                      As a Shopkeeper
-                    </button>
-                  </div>
-
-                  {switchRoleLogoutWarning && (
-                    <div className="p-3.5 rounded-2xl bg-[#F6F6F6] border border-neutral-200 text-neutral-800 space-y-1">
-                      <p className="font-bold text-black">Logout required</p>
-                      <p className="text-neutral-600">
-                        You are currently logged in as {session.role === 'vendor' ? 'a Shopkeeper' : 'a Customer'}. Please log out first to switch to {session.role === 'vendor' ? 'a Customer' : 'a Shopkeeper'} account.
-                      </p>
-                    </div>
-                  )}
-                </div>
-
                 <button
                   onClick={() => {
-                    setSwitchRoleLogoutWarning(false);
                     handleLogout();
                     setRoleModalView(session.role === 'vendor' ? 'customer_login' : 'vendor_login');
                     setShowRoleModal(true);
