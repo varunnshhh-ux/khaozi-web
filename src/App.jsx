@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  MapPin, Search, Radio,
+  MapPin, Search,
   X, Crosshair, Trash2, Phone, MessageCircle,
-  QrCode, Power, User, ArrowRight, Menu, SlidersHorizontal, HelpCircle, Settings, Bell
+  QrCode, User, ArrowRight, Menu, SlidersHorizontal, HelpCircle, Settings, Bell
 } from 'lucide-react';
 
 // ============================================================================
@@ -68,53 +68,11 @@ const FOOD_CATEGORIES = [
   'Dosa / Idli'
 ];
 
-const CRAVING_CARDS = [
-  {
-    id: 'Golgappe / Pani Puri',
-    title: 'Golgappe',
-    subtitle: 'Teekha & Suji',
-    img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80'
-  },
-  {
-    id: 'Momos',
-    title: 'Momos',
-    subtitle: 'Steam & Tandoori',
-    img: 'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=400&q=80'
-  },
-  {
-    id: 'Chai & Coffee',
-    title: 'Kullad Chai',
-    subtitle: 'Chai & Bun Maska',
-    img: 'https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=400&q=80'
-  },
-  {
-    id: 'Chaat',
-    title: 'Tikki & Chaat',
-    subtitle: 'Dahi Bhalla & Papdi',
-    img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=400&q=80'
-  },
-  {
-    id: 'Chowmein / Chinese',
-    title: 'Chowmein',
-    subtitle: 'Desi Street Noodles',
-    img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400&q=80'
-  },
-  {
-    id: 'Rolls',
-    title: 'Kathi Rolls',
-    subtitle: 'Paneer & Egg Wraps',
-    img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80'
-  }
-];
-
 const TRANSLATIONS = {
   EN: {
     discover: 'List View',
     liveMap: 'Map',
-    offers: 'Deals',
     saved: 'Saved',
-    vendorConsole: 'Vendor',
-    locationPlaceholder: 'Your area (Jaipur)',
     searchPlaceholder: 'Search dish or chowk...',
     directions: 'Directions'
   }
@@ -254,7 +212,7 @@ function formatFreshness(timestamp, nowMs) {
 }
 
 // ============================================================================
-// MAIN APPLICATION COMPONENT (MAP-FIRST MONOCHROME ARCHITECTURE)
+// MAIN APPLICATION COMPONENT
 // ============================================================================
 export default function App() {
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -290,6 +248,7 @@ export default function App() {
 
   // Search Icon Drawer & Filters
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const searchInputRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [olaSuggestions, setOlaSuggestions] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -341,13 +300,11 @@ export default function App() {
   const [selectedVendorId, setSelectedVendorId] = useState(null);
   const [showRoleModal, setShowRoleModal] = useState(() => !safeStorage.get(SESSION_KEY, null));
   const [roleModalView, setRoleModalView] = useState('customer_login');
-  const [vendorSubMode, setVendorSubMode] = useState('login'); // 'login' | 'register'
+  const [vendorSubMode, setVendorSubMode] = useState('login');
 
   // Customer Login
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
-  const [customerArea, setCustomerArea] = useState('');
-  const [customerLocationConsent, setCustomerLocationConsent] = useState(true);
   const [otpSentCode, setOtpSentCode] = useState('');
   const [otpInput, setOtpInput] = useState('');
 
@@ -363,16 +320,14 @@ export default function App() {
     landmark: '',
     cityArea: 'Jaipur',
     openingHours: '4:00 PM – 10:30 PM',
-    isVeg: true,
-    locationAccess: true
+    isVeg: true
   });
   const [regOtpSent, setRegOtpSent] = useState('');
   const [regOtpInput, setRegOtpInput] = useState('');
 
-  // Reviews, Suggest & Report
+  // Reviews & Report
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
-  const [reviewPhotoUrl, setReviewPhotoUrl] = useState('');
   const [pendingDirectionVendor, setPendingDirectionVendor] = useState(null);
   const [reportModalVendor, setReportModalVendor] = useState(null);
   const [reportReason, setReportReason] = useState('Wrong / Old Location');
@@ -450,6 +405,17 @@ export default function App() {
   // Load Clean Geometric Font (Inter) & Leaflet
   useEffect(() => {
     if (typeof document === 'undefined') return;
+
+    let viewportMeta = document.querySelector('meta[name="viewport"]');
+    if (!viewportMeta) {
+      viewportMeta = document.createElement('meta');
+      viewportMeta.name = 'viewport';
+      document.head.appendChild(viewportMeta);
+    }
+    viewportMeta.setAttribute(
+      'content',
+      'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'
+    );
 
     if (!document.getElementById('khaozi-uber-font')) {
       const fontLink = document.createElement('link');
@@ -614,7 +580,7 @@ export default function App() {
         const data = await res.json();
         setOlaSuggestions(Array.isArray(data?.predictions) ? data.predictions.slice(0, 5) : []);
       } catch {
-        // Ignore aborted or network errors
+        // Ignore
       }
     }, 350);
 
@@ -649,7 +615,6 @@ export default function App() {
 
     const map = leafletMapRef.current;
 
-    // Render / smoothly move User Live GPS Pulse Marker
     const userPulseIcon = L.divIcon({
       className: 'khaozi-user-gps',
       html: `
@@ -674,7 +639,6 @@ export default function App() {
     const markersLayer = markersLayerRef.current;
     const activeIds = new Set(processedVendors.map((v) => v.id));
 
-    // Remove markers that are no longer filtered in
     Object.keys(markerInstancesRef.current).forEach((id) => {
       if (!activeIds.has(id)) {
         markersLayer.removeLayer(markerInstancesRef.current[id]);
@@ -682,7 +646,6 @@ export default function App() {
       }
     });
 
-    // Smoothly glide existing moving stall markers or create new ones
     processedVendors.forEach((vendor) => {
       const isOnline = vendor.isOnline !== false;
       const isSelected = selectedVendorId === vendor.id;
@@ -756,7 +719,7 @@ export default function App() {
     };
   }, [activeTab]);
 
-  // Continuous GPS watch for moving street carts when Vendor enables Live Auto-Track
+  // Continuous GPS watch for moving street carts
   useEffect(() => {
     if (!isLiveTrackingCart || !managingVendor?.id) {
       if (watchIdRef.current !== null && navigator.geolocation) {
@@ -795,17 +758,6 @@ export default function App() {
       }
     };
   }, [isLiveTrackingCart, managingVendor?.id]);
-
-  const allOffers = useMemo(
-    () =>
-      vendors.flatMap((v) =>
-        (v.offers || []).map((offer) => ({
-          ...offer,
-          vendor: v
-        }))
-      ),
-    [vendors]
-  );
 
   const triggerDeviceLocationAccess = (onComplete) => {
     if (!navigator.geolocation) {
@@ -860,7 +812,7 @@ export default function App() {
       contact: customerName.trim(),
       fullName: customerName.trim(),
       phone: cleanPhone,
-      area: customerArea.trim() || 'Jaipur'
+      area: 'Jaipur'
     };
     updateSession(newSession);
     setShowRoleModal(false);
@@ -879,8 +831,7 @@ export default function App() {
         );
       }
     };
-    if (customerLocationConsent) triggerDeviceLocationAccess(openPending);
-    else openPending();
+    triggerDeviceLocationAccess(openPending);
   };
 
   const handleSendVendorLoginOtp = () => {
@@ -960,13 +911,11 @@ export default function App() {
       isOnline: true,
       openingHours: regForm.openingHours,
       todaysSpecial: `Fresh ${regForm.category}`,
-      hygieneTags: ['Pocket Friendly'],
       photoUrl: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80',
       rating: 5.0,
       followersCount: 1,
       crowdStatus: 'No Wait',
       planType: foundingSlotsRemaining > 0 ? 'FOUNDER_10' : 'REGULAR_399',
-      subscriptionStatus: 'trial_active',
       lastLocationUpdatedAt: Date.now(),
       profileViews: 1,
       directionRequests: 0,
@@ -1044,24 +993,12 @@ export default function App() {
       userName: session?.fullName || session?.contact || 'Jaipur Foodie',
       rating: Number(reviewRating),
       comment: reviewComment.trim(),
-      photoUrl: reviewPhotoUrl.trim(),
       createdAt: 'Just now'
     };
     const existing = selectedVendor.reviews || [];
     updateVendorInDB(selectedVendor.id, { reviews: [newReview, ...existing] });
     setReviewComment('');
-    setReviewPhotoUrl('');
     showToast('Review posted');
-  };
-
-  const handleReviewPhotoUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') setReviewPhotoUrl(reader.result);
-    };
-    reader.readAsDataURL(file);
   };
 
   // Vendor Controls
@@ -1171,10 +1108,13 @@ export default function App() {
       } bg-white text-black antialiased selection:bg-black selection:text-white`}
       style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
-      {/* Grayscale CSS for clean monochrome map tiles with sharp black road lines */}
       <style>{`
         html, body {
           overscroll-behavior: none;
+          touch-action: manipulation;
+        }
+        input, select, textarea {
+          font-size: 16px !important;
         }
         .khaozi-mono-tiles {
           filter: grayscale(100%) contrast(1.22) brightness(1.03);
@@ -1210,7 +1150,7 @@ export default function App() {
         }
       `}</style>
 
-      {/* MINIMAL UBER TOAST */}
+      {/* MINIMAL TOAST */}
       {toastMessage && (
         <div
           className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-lg shadow-xl text-xs font-medium tracking-tight transition-all ${
@@ -1227,11 +1167,10 @@ export default function App() {
       {/* CRISP WHITE MINIMAL KHAOZI HEADER                                    */}
       {/* ==================================================================== */}
       <header className="sticky top-0 z-40 shrink-0 bg-white/95 backdrop-blur-md text-black border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           {/* LEFT: THREE-LINES MENU DRAWER + KHAOZI + NAVIGATION */}
-          <div className="flex items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-4 sm:gap-6 shrink-0">
             <div className="flex items-center gap-2.5">
-              {/* Three-lines menu trigger next to KHAOZI */}
               <button
                 onClick={() => {
                   setDrawerSection('account');
@@ -1282,95 +1221,122 @@ export default function App() {
             </nav>
           </div>
 
-          {/* RIGHT: EXPANDABLE SEARCH */}
-          <div className="flex items-center gap-2.5">
-            {/* Expandable Search Icon on Right (includes Category Pills inside) */}
-            {isSearchOpen ? (
-              <div className="relative flex items-center bg-white rounded-full px-3.5 py-1.5 w-48 sm:w-72 border border-neutral-200 khaozi-capsule-shadow transition-all">
-                <Search className="w-3.5 h-3.5 text-neutral-400 shrink-0 mr-2" />
-                <input
-                  type="text"
-                  autoFocus
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t('searchPlaceholder')}
-                  className="w-full bg-transparent text-xs font-medium outline-none"
-                />
+          {/* RIGHT: CONTINUOUS DRIBBBLE SPRING-MORPHING SEARCH CAPSULE */}
+          <div className="relative flex items-center justify-end h-9 shrink-0">
+            <div
+              onClick={() => {
+                if (!isSearchOpen) {
+                  setIsSearchOpen(true);
+                  setTimeout(() => searchInputRef.current?.focus(), 120);
+                }
+              }}
+              className={`relative flex items-center bg-white border border-neutral-200/90 khaozi-capsule-shadow rounded-full h-9 overflow-hidden ${
+                isSearchOpen
+                  ? 'w-[215px] sm:w-72 px-3.5 border-neutral-300'
+                  : 'w-9 px-0 justify-center cursor-pointer hover:border-neutral-300 active:scale-95'
+              }`}
+              style={{
+                transition:
+                  'width 0.42s cubic-bezier(0.32, 0.72, 0, 1), padding 0.42s cubic-bezier(0.32, 0.72, 0, 1), border-color 0.3s ease, transform 0.2s ease'
+              }}
+              title="Search & Categories"
+            >
+              <Search
+                className={`w-4 h-4 shrink-0 transition-colors duration-300 ${
+                  isSearchOpen ? 'text-neutral-400 mr-2' : 'text-black'
+                }`}
+              />
+
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t('searchPlaceholder')}
+                tabIndex={isSearchOpen ? 0 : -1}
+                className={`bg-transparent text-black font-medium outline-none transition-all duration-300 ${
+                  isSearchOpen ? 'w-full opacity-100' : 'w-0 opacity-0 pointer-events-none'
+                }`}
+              />
+
+              {isSearchOpen && (
                 <button
-                  onClick={() => {
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setSearchQuery('');
                     setOlaSuggestions([]);
                     setIsSearchOpen(false);
+                    searchInputRef.current?.blur();
                   }}
-                  className="text-neutral-400 hover:text-black ml-1 transition-colors"
+                  className="text-neutral-400 hover:text-black ml-1 shrink-0 transition-colors active:scale-90"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
+              )}
 
-                <div className="absolute right-0 top-11 w-72 sm:w-80 bg-white text-black rounded-2xl khaozi-capsule-shadow border border-neutral-200 overflow-hidden z-50">
-                  {/* Food Categories inside Search */}
-                  <div className="p-3 border-b border-neutral-100">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">
-                      Categories
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {FOOD_CATEGORIES.map((cat) => (
-                        <button
-                          key={cat}
-                          onClick={() => {
-                            setSelectedCategory(cat);
-                            setIsSearchOpen(false);
-                          }}
-                          className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all duration-300 active:scale-95 ${
-                            selectedCategory === cat
-                              ? 'bg-black text-white'
-                              : 'bg-[#F6F6F6] text-neutral-600 hover:text-black'
-                          }`}
-                        >
-                          {cat === 'All' ? 'All Food' : cat.split(' / ')[0]}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+              {!isSearchOpen && selectedCategory !== 'All' && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-black" />
+              )}
+            </div>
 
-                  {/* Ola Maps Autocomplete Results */}
-                  {olaSuggestions.length > 0 && (
-                    <div>
-                      {olaSuggestions.map((place, idx) => (
-                        <button
-                          key={place.place_id || idx}
-                          onClick={() => {
-                            const lat = place.geometry?.location?.lat;
-                            const lng = place.geometry?.location?.lng;
-                            if (lat && lng) setUserLocation({ lat, lng });
-                            setSearchQuery('');
-                            setOlaSuggestions([]);
-                            setIsSearchOpen(false);
-                            setActiveTab('map');
-                          }}
-                          className="w-full px-4 py-2.5 text-left hover:bg-neutral-100 border-b last:border-b-0 border-neutral-100 text-xs"
-                        >
-                          <p className="font-semibold truncate">
-                            {place.structured_formatting?.main_text || place.description}
-                          </p>
-                        </button>
-                      ))}
-                    </div>
-                  )}
+            {/* Smooth Spring-Animated Search Dropdown */}
+            <div
+              className={`absolute right-0 top-11 w-72 sm:w-80 bg-white text-black rounded-2xl khaozi-capsule-shadow border border-neutral-200 overflow-hidden z-50 origin-top-right transition-all duration-300 ${
+                isSearchOpen
+                  ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
+                  : 'opacity-0 scale-95 -translate-y-2 pointer-events-none'
+              }`}
+              style={{ transitionTimingFunction: 'cubic-bezier(0.32, 0.72, 0, 1)' }}
+            >
+              <div className="p-3 border-b border-neutral-100">
+                <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">
+                  Categories
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {FOOD_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => {
+                        setSelectedCategory(cat);
+                        setIsSearchOpen(false);
+                      }}
+                      className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all duration-300 active:scale-95 ${
+                        selectedCategory === cat
+                          ? 'bg-black text-white'
+                          : 'bg-[#F6F6F6] text-neutral-600 hover:text-black'
+                      }`}
+                    >
+                      {cat === 'All' ? 'All Food' : cat.split(' / ')[0]}
+                    </button>
+                  ))}
                 </div>
               </div>
-            ) : (
-              <button
-                onClick={() => setIsSearchOpen(true)}
-                className="relative w-9 h-9 rounded-full bg-white border border-neutral-200/90 khaozi-capsule-shadow hover:border-neutral-300 active:scale-95 flex items-center justify-center text-black transition-all"
-                title="Search & Categories"
-              >
-                <Search className="w-4 h-4" />
-                {selectedCategory !== 'All' && (
-                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-black border-2 border-white" />
-                )}
-              </button>
-            )}
+
+              {olaSuggestions.length > 0 && (
+                <div>
+                  {olaSuggestions.map((place, idx) => (
+                    <button
+                      key={place.place_id || idx}
+                      onClick={() => {
+                        const lat = place.geometry?.location?.lat;
+                        const lng = place.geometry?.location?.lng;
+                        if (lat && lng) setUserLocation({ lat, lng });
+                        setSearchQuery('');
+                        setOlaSuggestions([]);
+                        setIsSearchOpen(false);
+                        setActiveTab('map');
+                      }}
+                      className="w-full px-4 py-2.5 text-left hover:bg-neutral-100 border-b last:border-b-0 border-neutral-100 text-xs"
+                    >
+                      <p className="font-semibold truncate">
+                        {place.structured_formatting?.main_text || place.description}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1410,7 +1376,6 @@ export default function App() {
       {/* ==================================================================== */}
       {(activeTab === 'home' || activeTab === 'saved') && (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-          {/* COMPACT FILTER PILL + ALL / VEG / NON-VEG SLIDING CAPSULE */}
           {activeTab === 'home' && (
             <div className="relative flex items-center flex-wrap gap-2.5 py-1">
               <button
@@ -1458,7 +1423,6 @@ export default function App() {
                 })}
               </div>
 
-              {/* Active Selected Filter Tags right beside controls */}
               {selectedCategory !== 'All' && (
                 <button
                   onClick={() => setSelectedCategory('All')}
@@ -1479,7 +1443,6 @@ export default function App() {
                 </button>
               )}
 
-              {/* Filter Popover Sheet */}
               {isFilterMenuOpen && (
                 <div className="absolute left-0 top-12 w-72 sm:w-80 bg-white border border-neutral-200 rounded-2xl p-4 khaozi-capsule-shadow z-30 space-y-3">
                   <div className="flex items-center justify-between">
@@ -1667,7 +1630,7 @@ export default function App() {
             <div className="flex items-center justify-between">
               <span className="text-lg font-extrabold tracking-tight">KHAOZI</span>
 
-              {/* Animated Notification Bell + Red Count Badge (replaces X button) */}
+              {/* Animated Notification Bell + Red Count Badge */}
               <div className="relative">
                 <button
                   onClick={() => {
@@ -1691,7 +1654,7 @@ export default function App() {
                   )}
                 </button>
 
-                {/* Dribbble-style Notification List Popover */}
+                {/* Notification List Popover */}
                 <div
                   className={`absolute right-0 top-12 w-72 bg-white border border-neutral-200/90 rounded-3xl p-3.5 khaozi-capsule-shadow z-40 origin-top-right transition-all duration-300 ${
                     isNotifOpen
@@ -2165,33 +2128,46 @@ export default function App() {
                   <span>Location</span>
                 </button>
 
-                {selectedVendor.phone && (
+                {selectedVendor.phone ? (
                   <a
-                    href={`tel:+91${selectedVendor.phone.replace(/\D/g, '')}`}
-                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-transform"
+                    href={`tel:${selectedVendor.phone}`}
+                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-all"
                   >
                     <Phone className="w-3.5 h-3.5" />
                     <span>Call</span>
                   </a>
+                ) : (
+                  <span className="bg-neutral-100 text-neutral-400 font-semibold py-3 rounded-full flex items-center justify-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>No Phone</span>
+                  </span>
                 )}
 
-                {selectedVendor.phone && (
+                {selectedVendor.phone ? (
                   <a
                     href={`https://wa.me/91${selectedVendor.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                      `Hi ${selectedVendor.name}, are you open right now?`
+                      `Hi ${selectedVendor.name}, are you currently open at ${selectedVendor.landmark}?`
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-transform"
+                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-all"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
                     <span>WhatsApp</span>
                   </a>
+                ) : (
+                  <button
+                    onClick={(e) => handleShareStall(selectedVendor, e)}
+                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-all"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>Share</span>
+                  </button>
                 )}
               </div>
 
-              {/* Sliding Pill Tabs: Overview | Menu | Reviews */}
-              <div className="relative grid grid-cols-3 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow font-semibold">
+              {/* Dribbble Sliding Capsule Tabs: Overview | Menu | Reviews */}
+              <div className="relative grid grid-cols-3 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow">
                 <div
                   className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
                   style={{
@@ -2201,44 +2177,34 @@ export default function App() {
                     }%)`
                   }}
                 />
-                {[
-                  { id: 'overview', label: 'Overview' },
-                  { id: 'menu', label: `Menu (${(selectedVendor.menu || []).length})` },
-                  { id: 'reviews', label: `Reviews (${(selectedVendor.reviews || []).length})` }
-                ].map((tab) => (
+                {['overview', 'menu', 'reviews'].map((tab) => (
                   <button
-                    key={tab.id}
-                    onClick={() => setActiveSheetTab(tab.id)}
-                    className={`relative z-10 py-1.5 rounded-full transition-colors duration-300 ${
-                      activeSheetTab === tab.id ? 'text-white' : 'text-neutral-400 hover:text-black'
+                    key={tab}
+                    onClick={() => setActiveSheetTab(tab)}
+                    className={`relative z-10 py-1.5 rounded-full font-semibold capitalize transition-colors duration-300 ${
+                      activeSheetTab === tab ? 'text-white' : 'text-neutral-400 hover:text-black'
                     }`}
                   >
-                    {tab.label}
+                    {tab}
                   </button>
                 ))}
               </div>
 
               {activeSheetTab === 'overview' && (
-                <div className="space-y-2.5">
-                  <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
-                    <span className="text-neutral-500">Hours</span>
-                    <span className="font-semibold text-black">{selectedVendor.openingHours}</span>
-                  </div>
-                  <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
-                    <span className="text-neutral-500">Special</span>
-                    <span className="font-semibold text-black">{selectedVendor.todaysSpecial}</span>
-                  </div>
-                  <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
-                    <span className="text-neutral-500">Live Status</span>
-                    <span className="font-semibold text-black">
-                      {formatFreshness(selectedVendor.lastLocationUpdatedAt, nowMs).text}
-                    </span>
+                <div className="space-y-3">
+                  <div className="p-3.5 rounded-2xl bg-[#F6F6F6] space-y-1">
+                    <p className="text-neutral-400 text-[11px] font-semibold">Hours & Special</p>
+                    <p className="font-semibold text-black">{selectedVendor.openingHours}</p>
+                    <p className="text-neutral-600">{selectedVendor.todaysSpecial}</p>
                   </div>
                   <button
-                    onClick={() => setReportModalVendor(selectedVendor)}
-                    className="text-[11px] font-semibold text-neutral-400 hover:text-black pt-1"
+                    onClick={() => {
+                      setReportModalVendor(selectedVendor);
+                      setSelectedVendorId(null);
+                    }}
+                    className="text-neutral-400 hover:text-black underline"
                   >
-                    Report wrong location or issue
+                    Report wrong location or closed stall
                   </button>
                 </div>
               )}
@@ -2248,7 +2214,7 @@ export default function App() {
                   {(selectedVendor.menu || []).map((item, idx) => (
                     <div key={idx} className="py-2.5 flex items-center justify-between">
                       <span className="font-medium text-black">{item.name}</span>
-                      <span className="font-bold text-black">₹{item.price}</span>
+                      <span className="font-bold">₹{item.price}</span>
                     </div>
                   ))}
                 </div>
@@ -2256,34 +2222,44 @@ export default function App() {
 
               {activeSheetTab === 'reviews' && (
                 <div className="space-y-3">
-                  <form onSubmit={handleAddCustomerReview} className="flex gap-2">
-                    <input
-                      type="text"
-                      placeholder="Write a quick review..."
-                      value={reviewComment}
-                      onChange={(e) => setReviewComment(e.target.value)}
-                      className="flex-1 p-3 bg-[#F6F6F6] rounded-full outline-none"
-                    />
+                  <form onSubmit={handleAddCustomerReview} className="space-y-2">
+                    <div className="flex gap-2">
+                      <select
+                        value={reviewRating}
+                        onChange={(e) => setReviewRating(Number(e.target.value))}
+                        className="p-2.5 bg-[#F6F6F6] rounded-xl font-semibold outline-none"
+                      >
+                        <option value={5}>5 ★</option>
+                        <option value={4}>4 ★</option>
+                        <option value={3}>3 ★</option>
+                      </select>
+                      <input
+                        type="text"
+                        placeholder="Write a quick review..."
+                        value={reviewComment}
+                        onChange={(e) => setReviewComment(e.target.value)}
+                        className="flex-1 p-2.5 bg-[#F6F6F6] rounded-xl outline-none"
+                      />
+                    </div>
                     <button
                       type="submit"
-                      className="bg-black text-white font-semibold px-4 rounded-full khaozi-capsule-shadow"
+                      className="w-full bg-black text-white font-semibold py-2.5 rounded-full khaozi-capsule-shadow"
                     >
-                      Post
+                      Post review
                     </button>
                   </form>
-                  {(selectedVendor.reviews || []).length === 0 ? (
-                    <p className="text-neutral-400 text-center py-3">No reviews yet.</p>
-                  ) : (
-                    (selectedVendor.reviews || []).map((rev) => (
-                      <div key={rev.id} className="p-3.5 rounded-2xl bg-[#F6F6F6] space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-black">{rev.userName}</span>
-                          <span className="text-neutral-400 text-[11px]">{rev.createdAt}</span>
+
+                  <div className="space-y-2">
+                    {(selectedVendor.reviews || []).map((rev) => (
+                      <div key={rev.id} className="p-3 rounded-2xl bg-[#F6F6F6]">
+                        <div className="flex items-center justify-between font-semibold">
+                          <span>{rev.userName}</span>
+                          <span>{rev.rating} ★</span>
                         </div>
-                        <p className="text-neutral-700">{rev.comment}</p>
+                        <p className="text-neutral-600 mt-1">{rev.comment}</p>
                       </div>
-                    ))
-                  )}
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -2291,7 +2267,9 @@ export default function App() {
         </div>
       )}
 
-      {/* UBER-CLEAN AUTH & ROLE MODAL */}
+      {/* ==================================================================== */}
+      {/* UBER-CLEAN AUTH & ROLE MODAL                                         */}
+      {/* ==================================================================== */}
       {showRoleModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-md rounded-2xl p-6 space-y-5 shadow-2xl">
@@ -2299,13 +2277,9 @@ export default function App() {
               <h3 className="text-xl font-bold tracking-tight">
                 {session
                   ? session.contact
-                  : roleModalView === 'choose'
-                  ? 'Account'
                   : roleModalView === 'customer_login'
                   ? 'Sign in'
-                  : roleModalView === 'vendor_login'
-                  ? 'Vendor sign in'
-                  : 'Register cart'}
+                  : 'Shopkeeper sign in'}
               </h3>
               <button onClick={() => setShowRoleModal(false)}>
                 <X className="w-5 h-5" />
@@ -2334,7 +2308,6 @@ export default function App() {
               </div>
             ) : (
               <div className="space-y-4">
-                {/* Login Forms */}
                 {roleModalView === 'customer_login' ? (
                   <form onSubmit={handleCustomerLogin} className="space-y-3 text-xs">
                     <input
@@ -2400,7 +2373,7 @@ export default function App() {
                             onClick={handleSendVendorLoginOtp}
                             className="bg-black text-white font-semibold px-4 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
                           >
-                            Get OTP
+                            OTP
                           </button>
                         </div>
                         {vendorLoginOtpSent && (
@@ -2418,14 +2391,14 @@ export default function App() {
                           type="submit"
                           className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
                         >
-                          Login as Shopkeeper
+                          Login to Shopkeeper Console
                         </button>
                         <button
                           type="button"
                           onClick={() => setVendorSubMode('register')}
-                          className="w-full py-1.5 text-center font-semibold text-neutral-500 hover:text-black"
+                          className="w-full text-center text-neutral-500 hover:text-black font-semibold pt-1"
                         >
-                          New cart? Register your stall →
+                          New street cart? Register here
                         </button>
                       </form>
                     ) : (
@@ -2433,91 +2406,88 @@ export default function App() {
                         <input
                           type="text"
                           required
-                          placeholder="Stall name"
+                          placeholder="Stall / Cart Name"
                           value={regForm.name}
                           onChange={(e) => setRegForm({ ...regForm, name: e.target.value })}
                           className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
                         />
-                        <div className="grid grid-cols-2 gap-2">
-                          <input
-                            type="text"
-                            required
-                            placeholder="Owner name"
-                            value={regForm.ownerName}
-                            onChange={(e) => setRegForm({ ...regForm, ownerName: e.target.value })}
-                            className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
-                          />
+                        <input
+                          type="text"
+                          required
+                          placeholder="Owner Name"
+                          value={regForm.ownerName}
+                          onChange={(e) => setRegForm({ ...regForm, ownerName: e.target.value })}
+                          className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
+                        />
+                        <input
+                          type="text"
+                          required
+                          placeholder="Landmark / Chowk"
+                          value={regForm.landmark}
+                          onChange={(e) => setRegForm({ ...regForm, landmark: e.target.value })}
+                          className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
+                        />
+                        <div className="flex gap-2">
                           <input
                             type="tel"
                             required
                             maxLength={10}
-                            placeholder="Mobile number"
+                            placeholder="10-digit mobile"
                             value={regForm.phone}
                             onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
-                            className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
+                            className="flex-1 p-3 bg-[#F6F6F6] rounded-xl outline-none"
                           />
-                        </div>
-                        <div className="flex items-center justify-between gap-2">
                           <button
                             type="button"
                             onClick={handleSendRegisterOtp}
-                            className="bg-black text-white font-semibold px-4 py-2 rounded-full khaozi-capsule-shadow"
+                            className="bg-black text-white font-semibold px-4 rounded-full"
                           >
-                            {regOtpSent ? 'Resend OTP' : 'Send OTP'}
+                            OTP
                           </button>
-                          {regOtpSent && <span className="font-mono font-bold">OTP: {regOtpSent}</span>}
                         </div>
                         {regOtpSent && (
                           <input
                             type="text"
                             maxLength={4}
                             required
-                            placeholder="Enter 4-digit OTP"
+                            placeholder={`OTP (${regOtpSent})`}
                             value={regOtpInput}
                             onChange={(e) => setRegOtpInput(e.target.value)}
-                            className="w-full p-3 bg-[#F6F6F6] border border-black rounded-xl font-bold tracking-widest outline-none"
+                            className="w-full p-3 bg-[#F6F6F6] border border-black rounded-xl font-bold text-center outline-none"
                           />
                         )}
-                        <input
-                          type="text"
-                          required
-                          placeholder="Chowk / Metro gate landmark"
-                          value={regForm.landmark}
-                          onChange={(e) => setRegForm({ ...regForm, landmark: e.target.value })}
-                          className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
-                        />
                         <button
                           type="submit"
-                          className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                          className="w-full bg-black text-white font-semibold py-3 rounded-full khaozi-capsule-shadow"
                         >
-                          Register & Open Shopkeeper Dashboard
+                          Register & Go Live
                         </button>
                         <button
                           type="button"
                           onClick={() => setVendorSubMode('login')}
-                          className="w-full py-1 text-center font-semibold text-neutral-500 hover:text-black"
+                          className="w-full text-center text-neutral-500 hover:text-black font-semibold"
                         >
-                          ← Back to Shopkeeper login
+                          Already registered? Login
                         </button>
                       </form>
                     )}
                   </div>
                 )}
 
-                {/* Dribbble Sliding Capsule Below Login: As a Customer | As a Shopkeeper */}
+                {/* Single-time Role Toggle below Login: As a Customer | As a Shopkeeper */}
                 <div className="pt-2 border-t border-neutral-100">
-                  <div className="relative grid grid-cols-2 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow text-xs">
+                  <div className="relative grid grid-cols-2 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow text-xs font-semibold">
                     <div
                       className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
                       style={{
-                        width: 'calc(50% - 4px)',
-                        transform: roleModalView !== 'customer_login' ? 'translateX(100%)' : 'translateX(0%)'
+                        width: 'calc((100% - 8px) / 2)',
+                        transform: `translateX(${roleModalView === 'customer_login' ? 0 : 100}%)`
                       }}
                     />
                     <button
                       type="button"
                       onClick={() => setRoleModalView('customer_login')}
-                      className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
+                      className={`relative z-10 py-2 rounded-full transition-colors duration-300 ${
                         roleModalView === 'customer_login' ? 'text-white' : 'text-neutral-400 hover:text-black'
                       }`}
                     >
@@ -2526,10 +2496,10 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => {
-                        setVendorSubMode('login');
                         setRoleModalView('vendor_login');
+                        setVendorSubMode('login');
                       }}
-                      className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
+                      className={`relative z-10 py-2 rounded-full transition-colors duration-300 ${
                         roleModalView !== 'customer_login' ? 'text-white' : 'text-neutral-400 hover:text-black'
                       }`}
                     >
@@ -2543,7 +2513,9 @@ export default function App() {
         </div>
       )}
 
-      {/* REPORT MODAL */}
+      {/* ==================================================================== */}
+      {/* REPORT MODAL                                                         */}
+      {/* ==================================================================== */}
       {reportModalVendor && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl text-xs">
