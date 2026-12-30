@@ -325,9 +325,12 @@ export default function App() {
   const [regOtpSent, setRegOtpSent] = useState('');
   const [regOtpInput, setRegOtpInput] = useState('');
 
-  // Reviews & Report
+  // Reviews, 5-Star Rating Popup & Report
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
+  const [ratingModalVendorId, setRatingModalVendorId] = useState(null);
+  const [popupStarRating, setPopupStarRating] = useState(5);
+  const [popupCommentInput, setPopupCommentInput] = useState('');
   const [pendingDirectionVendor, setPendingDirectionVendor] = useState(null);
   const [reportModalVendor, setReportModalVendor] = useState(null);
   const [reportReason, setReportReason] = useState('Wrong / Old Location');
@@ -506,6 +509,11 @@ export default function App() {
   const selectedVendor = useMemo(
     () => vendors.find((v) => v.id === selectedVendorId) || null,
     [vendors, selectedVendorId]
+  );
+
+  const ratingModalVendor = useMemo(
+    () => vendors.find((v) => v.id === ratingModalVendorId) || null,
+    [vendors, ratingModalVendorId]
   );
 
   const managingVendor = useMemo(
@@ -1001,6 +1009,40 @@ export default function App() {
     showToast('Review posted');
   };
 
+  const handleOpenRatingModal = (vendorId, e) => {
+    if (e) e.stopPropagation();
+    setRatingModalVendorId(vendorId);
+    setPopupStarRating(5);
+    setPopupCommentInput('');
+  };
+
+  const handleSubmitPopupReview = (e) => {
+    e.preventDefault();
+    if (!ratingModalVendor) return;
+    if (!popupCommentInput.trim()) {
+      showToast('Please write a short comment first', 'error');
+      return;
+    }
+    const newReview = {
+      id: `rev_${Date.now()}`,
+      userName: session?.fullName || session?.contact || 'Jaipur Foodie',
+      rating: Number(popupStarRating),
+      comment: popupCommentInput.trim(),
+      createdAt: 'Just now'
+    };
+    const existing = ratingModalVendor.reviews || [];
+    const totalCount = existing.length + 1;
+    const updatedRating = Number(
+      (((ratingModalVendor.rating * existing.length) + Number(popupStarRating)) / totalCount).toFixed(1)
+    );
+    updateVendorInDB(ratingModalVendor.id, {
+      rating: updatedRating,
+      reviews: [newReview, ...existing]
+    });
+    setPopupCommentInput('');
+    showToast('5-Star rating & comment posted');
+  };
+
   // Vendor Controls
   const handleToggleVendorOnline = (vendor) => {
     if (!vendor) return;
@@ -1153,7 +1195,7 @@ export default function App() {
       {/* MINIMAL TOAST */}
       {toastMessage && (
         <div
-          className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-lg shadow-xl text-xs font-medium tracking-tight transition-all ${
+          className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] px-5 py-3 rounded-lg shadow-xl text-xs font-medium tracking-tight transition-all ${
             toastMessage.type === 'error'
               ? 'bg-[#DC2626] text-white'
               : 'bg-black text-white border border-white/15'
@@ -1534,9 +1576,14 @@ export default function App() {
                         <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] font-semibold text-black khaozi-capsule-shadow">
                           <span>{isOnline ? 'Open' : 'Offline'}</span>
                         </div>
-                        <div className="absolute top-3 right-3 bg-black text-white px-3 py-1 rounded-full text-[11px] font-semibold khaozi-capsule-shadow">
+                        <button
+                          type="button"
+                          onClick={(e) => handleOpenRatingModal(v.id, e)}
+                          title="View 5-Star Ratings & Comments"
+                          className="absolute top-3 right-3 bg-black text-white px-3 py-1 rounded-full text-[11px] font-semibold khaozi-capsule-shadow hover:scale-105 active:scale-95 transition-transform"
+                        >
                           {v.rating} ★
-                        </div>
+                        </button>
                       </div>
 
                       <div className="p-4 space-y-1">
@@ -2106,16 +2153,26 @@ export default function App() {
                   <h3 className="text-lg font-extrabold text-black mt-0.5">{selectedVendor.name}</h3>
                   <p className="text-neutral-600 mt-0.5">{selectedVendor.landmark}</p>
                 </div>
-                <button
-                  onClick={(e) => toggleFollowVendor(selectedVendor.id, e)}
-                  className={`px-4 py-2 rounded-full font-semibold transition-all duration-300 khaozi-capsule-shadow shrink-0 ${
-                    followedVendorIds.includes(selectedVendor.id)
-                      ? 'bg-black text-white'
-                      : 'bg-white border border-neutral-200 text-black'
-                  }`}
-                >
-                  {followedVendorIds.includes(selectedVendor.id) ? 'Saved' : 'Save'}
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => handleOpenRatingModal(selectedVendor.id, e)}
+                    title="View 5-Star Ratings & Comments"
+                    className="bg-black text-white px-3.5 py-2 rounded-full font-semibold khaozi-capsule-shadow hover:scale-105 active:scale-95 transition-transform"
+                  >
+                    {selectedVendor.rating} ★
+                  </button>
+                  <button
+                    onClick={(e) => toggleFollowVendor(selectedVendor.id, e)}
+                    className={`px-4 py-2 rounded-full font-semibold transition-all duration-300 khaozi-capsule-shadow shrink-0 ${
+                      followedVendorIds.includes(selectedVendor.id)
+                        ? 'bg-black text-white'
+                        : 'bg-white border border-neutral-200 text-black'
+                    }`}
+                  >
+                    {followedVendorIds.includes(selectedVendor.id) ? 'Saved' : 'Save'}
+                  </button>
+                </div>
               </div>
 
               {/* Action Capsule Pills: Location, Call, WhatsApp */}
@@ -2261,6 +2318,128 @@ export default function App() {
                     ))}
                   </div>
                 </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
+      {/* 5-STAR RATING & COMMENTS POPUP MODAL (EXACT MONOCHROME THEME)        */}
+      {/* ==================================================================== */}
+      {ratingModalVendor && (
+        <div className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl border border-neutral-200 max-h-[88vh] overflow-y-auto text-xs">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                  5-Star Ratings &amp; Comments
+                </p>
+                <h3 className="text-base font-extrabold text-black mt-0.5">
+                  {ratingModalVendor.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setRatingModalVendorId(null)}
+                className="w-8 h-8 rounded-full bg-[#F6F6F6] hover:bg-neutral-200 text-black flex items-center justify-center shrink-0 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Rating Summary & Breakdown Bars */}
+            <div className="p-4 rounded-2xl bg-[#F6F6F6] flex items-center gap-4">
+              <div className="text-center pr-4 border-r border-neutral-200 shrink-0">
+                <p className="text-3xl font-extrabold text-black leading-none">
+                  {ratingModalVendor.rating}
+                </p>
+                <p className="text-[11px] font-bold text-black mt-1">★★★★★</p>
+                <p className="text-[10px] text-neutral-500 mt-0.5">
+                  {(ratingModalVendor.reviews || []).length || 1} reviews
+                </p>
+              </div>
+
+              <div className="flex-1 space-y-1.5">
+                {[
+                  { star: 5, width: '86%' },
+                  { star: 4, width: '10%' },
+                  { star: 3, width: '3%' },
+                  { star: 2, width: '1%' },
+                  { star: 1, width: '0%' }
+                ].map((bar) => (
+                  <div key={bar.star} className="flex items-center gap-2 text-[10px] font-semibold">
+                    <span className="w-4 text-neutral-600">{bar.star}★</span>
+                    <div className="flex-1 h-1.5 rounded-full bg-neutral-200 overflow-hidden">
+                      <div className="h-full rounded-full bg-black" style={{ width: bar.width }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Interactive 1-5 Star Selector + Comment Input */}
+            <form onSubmit={handleSubmitPopupReview} className="space-y-2.5">
+              <div className="grid grid-cols-5 gap-1.5">
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const isSelected = star <= popupStarRating;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setPopupStarRating(star)}
+                      aria-label={`${star} star`}
+                      className={`py-2 rounded-full text-sm font-bold transition-all duration-200 active:scale-95 ${
+                        isSelected
+                          ? 'bg-black text-white khaozi-capsule-shadow'
+                          : 'bg-[#F6F6F6] text-neutral-500 hover:text-black'
+                      }`}
+                    >
+                      ★
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Write your taste or hygiene comment..."
+                  value={popupCommentInput}
+                  onChange={(e) => setPopupCommentInput(e.target.value)}
+                  className="flex-1 px-4 py-2.5 bg-[#F6F6F6] rounded-full font-medium outline-none"
+                />
+                <button
+                  type="submit"
+                  className="bg-black text-white font-semibold px-5 py-2.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform shrink-0"
+                >
+                  Post
+                </button>
+              </div>
+            </form>
+
+            {/* Customer Comments Feed */}
+            <div className="space-y-2 pt-2 border-t border-neutral-100">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                Customer Comments ({(ratingModalVendor.reviews || []).length})
+              </p>
+              {(ratingModalVendor.reviews || []).length === 0 ? (
+                <p className="text-neutral-500 py-3 text-center bg-[#F6F6F6] rounded-2xl">
+                  No comments yet. Be the first to rate 5 ★!
+                </p>
+              ) : (
+                (ratingModalVendor.reviews || []).map((rev) => (
+                  <div key={rev.id} className="p-3.5 rounded-2xl bg-[#F6F6F6] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-black">{rev.userName}</span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-black text-white text-[10px] font-bold">
+                        {rev.rating} ★
+                      </span>
+                    </div>
+                    <p className="text-neutral-700 leading-relaxed">{rev.comment}</p>
+                    <p className="text-[10px] text-neutral-400">{rev.createdAt}</p>
+                  </div>
+                ))
               )}
             </div>
           </div>
