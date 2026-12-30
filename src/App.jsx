@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
-  MapPin, Navigation, Search, AlertTriangle, Radio, Utensils,
-  X, Crosshair, Heart, Tag, Share2, Users, Trash2, BarChart3,
-  Clock, Camera, QrCode, Power, MessageSquarePlus, User, ArrowRight, Globe, ChevronDown
+  MapPin, Navigation, Search, Radio,
+  X, Crosshair, Trash2, Phone, MessageCircle,
+  QrCode, Power, MessageSquarePlus, User, ArrowRight, ChevronDown, Layers
 } from 'lucide-react';
 
 // ============================================================================
@@ -68,222 +68,195 @@ const FOOD_CATEGORIES = [
   'Dosa / Idli'
 ];
 
-const HYGIENE_TAGS = [
-  'Filtered Water',
-  'Gloves Used',
-  'Extra Spicy',
-  'Pocket Friendly'
-];
-
-const INITIAL_VENDORS = [
+const CRAVING_CARDS = [
   {
-    id: 'v_1',
-    name: 'Sharma Ji Special Chaat & Golgappe',
-    ownerName: 'Rajesh Sharma',
-    phone: '9876543210',
-    category: 'Golgappe / Pani Puri',
-    landmark: 'Metro Gate No. 2, Raja Park Chowk',
-    lat: 26.8982,
-    lng: 75.8295,
-    isVeg: true,
-    isOnline: true,
-    openingHours: '4:00 PM – 10:30 PM',
-    todaysSpecial: 'Hing-Jeera Teekha Pani & Suji Golgappe',
-    hygieneTags: ['Filtered Water', 'Gloves Used', 'Pocket Friendly'],
-    photoUrl: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80',
-    rating: 4.9,
-    followersCount: 142,
-    crowdStatus: 'Moderate',
-    planType: 'FOUNDER_10',
-    subscriptionStatus: 'trial_active',
-    lastLocationUpdatedAt: Date.now() - 3 * 60 * 1000,
-    profileViews: 320,
-    directionRequests: 98,
-    menu: [
-      { name: 'Suji Golgappe (6 pcs)', price: 30 },
-      { name: 'Dahi Bhalla Papdi Chaat', price: 60 },
-      { name: 'Aloo Tikki Chole', price: 50 }
-    ],
-    offers: [
-      {
-        id: 'off_1',
-        title: '2 Extra Golgappe Free',
-        discount: 'FREE EXTRA',
-        code: 'CHATORE',
-        description: 'Order 2 plates of Dahi Puri and get 2 extra golgappe free.'
-      }
-    ],
-    reviews: [
-      {
-        id: 'rev_1',
-        userName: 'Ananya Rathore',
-        rating: 5,
-        comment: 'Crisp suji golgappe and super clean preparation.',
-        photoUrl: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80',
-        createdAt: '20m ago'
-      }
-    ]
+    id: 'Golgappe / Pani Puri',
+    title: 'Golgappe',
+    subtitle: 'Teekha & Suji',
+    img: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80'
   },
   {
-    id: 'v_2',
-    name: 'Pahadi Tandoori Momos Express',
-    ownerName: 'Tenzin Norbu',
-    phone: '9811223344',
-    category: 'Momos',
-    landmark: 'GT Bazaar Main Gate, Malviya Nagar',
-    lat: 26.8549,
-    lng: 75.8053,
-    isVeg: false,
-    isOnline: true,
-    openingHours: '5:00 PM – 11:00 PM',
-    todaysSpecial: 'Charcoal Chicken & Paneer Tandoori Momos',
-    hygieneTags: ['Gloves Used', 'Extra Spicy'],
-    photoUrl: 'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=800&q=80',
-    rating: 4.8,
-    followersCount: 215,
-    crowdStatus: 'Busy',
-    planType: 'FOUNDER_10',
-    subscriptionStatus: 'trial_active',
-    lastLocationUpdatedAt: Date.now() - 8 * 60 * 1000,
-    profileViews: 510,
-    directionRequests: 174,
-    menu: [
-      { name: 'Chicken Tandoori Momos (8 pcs)', price: 110 },
-      { name: 'Veg Steam Momos (8 pcs)', price: 60 },
-      { name: 'Kurkure Momos Platter', price: 120 }
-    ],
-    offers: [
-      {
-        id: 'off_2',
-        title: '₹20 OFF on Tandoori Platter',
-        discount: '₹20 OFF',
-        code: 'MOMO20',
-        description: 'Valid on evening orders between 5 PM and 9 PM.'
-      }
-    ],
-    reviews: [
-      {
-        id: 'rev_2',
-        userName: 'Rohan Sharma',
-        rating: 5,
-        comment: 'Best tandoori momos in Malviya Nagar.',
-        photoUrl: '',
-        createdAt: '1h ago'
-      }
-    ]
+    id: 'Momos',
+    title: 'Momos',
+    subtitle: 'Steam & Tandoori',
+    img: 'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=400&q=80'
   },
   {
-    id: 'v_3',
-    name: 'Kullad Chai & Bun Maska Junction',
-    ownerName: 'Rameshwar Yadav',
-    phone: '9988776655',
-    category: 'Chai & Coffee',
-    landmark: 'College Gate No. 1, Bapu Nagar',
-    lat: 26.8891,
-    lng: 75.8021,
-    isVeg: true,
-    isOnline: true,
-    openingHours: '7:00 AM – 10:00 PM',
-    todaysSpecial: 'Kesar Adrak Kullad Chai + Double Butter Bun Maska',
-    hygieneTags: ['Filtered Water', 'Pocket Friendly'],
-    photoUrl: 'https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=800&q=80',
-    rating: 4.9,
-    followersCount: 310,
-    crowdStatus: 'No Wait',
-    planType: 'FOUNDER_10',
-    subscriptionStatus: 'trial_active',
-    lastLocationUpdatedAt: Date.now() - 1 * 60 * 1000,
-    profileViews: 440,
-    directionRequests: 132,
-    menu: [
-      { name: 'Adrak Elaichi Kullad Chai', price: 20 },
-      { name: 'Amul Butter Bun Maska', price: 35 },
-      { name: 'Cold Coffee with Crush', price: 60 }
-    ],
-    offers: [],
-    reviews: []
+    id: 'Chai & Coffee',
+    title: 'Kullad Chai',
+    subtitle: 'Chai & Bun Maska',
+    img: 'https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=400&q=80'
+  },
+  {
+    id: 'Chaat',
+    title: 'Tikki & Chaat',
+    subtitle: 'Dahi Bhalla & Papdi',
+    img: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=400&q=80'
+  },
+  {
+    id: 'Chowmein / Chinese',
+    title: 'Chowmein',
+    subtitle: 'Desi Street Noodles',
+    img: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=400&q=80'
+  },
+  {
+    id: 'Rolls',
+    title: 'Kathi Rolls',
+    subtitle: 'Paneer & Egg Wraps',
+    img: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=400&q=80'
   }
 ];
 
 const TRANSLATIONS = {
   EN: {
-    discover: 'Live Stalls',
-    liveMap: 'Full Map',
+    discover: 'List View',
+    liveMap: 'Map',
     offers: 'Deals',
     saved: 'Saved',
     vendorConsole: 'Vendor',
-    heroTitle: 'Street food around you, live.',
-    heroSubtitle: 'Real-time locations of moving carts near your metro gate, college, or chowk.',
     locationPlaceholder: 'Your area (Jaipur)',
-    searchPlaceholder: 'Search golgappe, momos, chai, or chowk...',
-    seeStalls: 'Open full map',
+    searchPlaceholder: 'Search dish or chowk...',
     directions: 'Directions'
-  },
-  HI: {
-    discover: 'लाइव स्टॉल्स',
-    liveMap: 'पूरा मैप',
-    offers: 'डील्स',
-    saved: 'पसंदीदा',
-    vendorConsole: 'वेंडर',
-    heroTitle: 'आपके आसपास का स्ट्रीट फ़ूड, लाइव।',
-    heroSubtitle: 'मेट्रो गेट, कॉलेज या चौक के पास चल रहे ठेलों की ताज़ा लोकेशन।',
-    locationPlaceholder: 'आपका इलाका (जयपुर)',
-    searchPlaceholder: 'गोलगप्पे, मोमोज, चाय या चौक खोजें...',
-    seeStalls: 'पूरा मैप खोलें',
-    directions: 'रास्ता देखें'
   }
 };
 
-// ============================================================================
-// MINIMAL DIETARY INDICATOR (FSSAI-INSPIRED / MONOCHROME COMPATIBLE)
-// ============================================================================
-function DietaryDot({ mode = 'veg' }) {
-  if (mode === 'everything') {
-    return (
-      <span
-        className="w-2.5 h-2.5 rounded-full inline-block shrink-0 border border-black/20"
-        style={{ background: 'linear-gradient(90deg, #16A34A 50%, #DC2626 50%)' }}
-        title="Veg & Non-Veg"
-      />
-    );
+const INITIAL_VENDORS = [
+  {
+    id: 'v_1',
+    name: 'Sharma Ji Special Chaat',
+    ownerName: 'Ramesh Sharma',
+    phone: '9876543210',
+    category: 'Chaat',
+    landmark: 'Metro Gate No. 2, Raja Park Chowk, Jaipur',
+    lat: 26.8968,
+    lng: 75.8292,
+    isVeg: true,
+    isOnline: true,
+    openingHours: '4:00 PM – 10:30 PM',
+    todaysSpecial: 'Crispy Aloo Tikki & Dahi Bhalla',
+    photoUrl: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=800&q=80',
+    rating: 4.9,
+    followersCount: 142,
+    crowdStatus: 'No Wait',
+    planType: 'FOUNDER_10',
+    lastLocationUpdatedAt: Date.now() - 1000 * 60 * 8,
+    profileViews: 320,
+    directionRequests: 84,
+    menu: [
+      { name: 'Special Aloo Tikki Chaat', price: 50 },
+      { name: 'Suji Golgappe (6 pcs)', price: 30 },
+      { name: 'Dahi Papdi Chaat', price: 60 }
+    ],
+    offers: [
+      {
+        id: 'off_1',
+        title: '2 Extra Golgappe Free on ₹60+',
+        discount: 'FREE EXTRA',
+        code: 'SHARMAJI',
+        description: 'Valid today at Raja Park cart.'
+      }
+    ],
+    reviews: [
+      {
+        id: 'rev_1',
+        userName: 'Aarav K.',
+        rating: 5,
+        comment: 'Best crispy tikki in Raja Park!',
+        createdAt: '2h ago'
+      }
+    ]
+  },
+  {
+    id: 'v_2',
+    name: 'Kullad Chai & Bun Maska',
+    ownerName: 'Suresh Verma',
+    phone: '9829012345',
+    category: 'Chai & Coffee',
+    landmark: 'College Gate No. 1, Bapu Nagar, Jaipur',
+    lat: 26.8855,
+    lng: 75.8148,
+    isVeg: true,
+    isOnline: true,
+    openingHours: '7:00 AM – 11:00 PM',
+    todaysSpecial: 'Adrak Elaichi Kullad Chai',
+    photoUrl: 'https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=800&q=80',
+    rating: 4.9,
+    followersCount: 210,
+    crowdStatus: 'Thodi Bheed',
+    planType: 'FOUNDER_10',
+    lastLocationUpdatedAt: Date.now() - 1000 * 60 * 4,
+    profileViews: 480,
+    directionRequests: 112,
+    menu: [
+      { name: 'Kullad Masala Chai', price: 20 },
+      { name: 'Amul Bun Maska', price: 35 },
+      { name: 'Cold Coffee', price: 60 }
+    ],
+    offers: [],
+    reviews: []
+  },
+  {
+    id: 'v_3',
+    name: 'Pahadi Tandoori Momos',
+    ownerName: 'Deepak Negi',
+    phone: '9785098765',
+    category: 'Momos',
+    landmark: 'GT Bazaar Main Gate, Malviya Nagar, Jaipur',
+    lat: 26.8549,
+    lng: 75.8051,
+    isVeg: false,
+    isOnline: true,
+    openingHours: '5:00 PM – 11:00 PM',
+    todaysSpecial: 'Afghani Malai Chicken Momos',
+    photoUrl: 'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=800&q=80',
+    rating: 4.8,
+    followersCount: 185,
+    crowdStatus: 'No Wait',
+    planType: 'FOUNDER_10',
+    lastLocationUpdatedAt: Date.now() - 1000 * 60 * 15,
+    profileViews: 410,
+    directionRequests: 95,
+    menu: [
+      { name: 'Veg Steam Momos (8 pcs)', price: 60 },
+      { name: 'Chicken Tandoori Momos', price: 110 },
+      { name: 'Paneer Kurkure Momos', price: 90 }
+    ],
+    offers: [
+      {
+        id: 'off_2',
+        title: '₹20 Off on Tandoori Platter',
+        discount: '₹20 OFF',
+        code: 'PAHADI20',
+        description: 'Show code before ordering.'
+      }
+    ],
+    reviews: []
   }
-  if (mode === 'nonveg') {
-    return <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0 bg-[#DC2626]" title="Non-Veg" />;
-  }
-  return <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0 bg-[#16A34A]" title="Pure Veg" />;
-}
+];
 
-// ============================================================================
-// HELPER FUNCTIONS
-// ============================================================================
-function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+function calculateDistanceKm(lat1, lng1, lat2, lng2) {
+  const toRad = (deg) => (deg * Math.PI) / 180;
   const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
   const a =
     Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function formatFreshness(timestamp, nowMs) {
-  if (!timestamp) return { text: 'Location pending', isStale: true };
-  const diffMins = Math.max(0, Math.floor((nowMs - timestamp) / 60000));
-  if (diffMins === 0) return { text: 'Updated just now', isStale: false };
-  if (diffMins <= 60) return { text: `Updated ${diffMins}m ago`, isStale: false };
-  const hours = Math.floor(diffMins / 60);
-  return { text: `Updated ${hours}h ago`, isStale: hours >= 4 };
+  if (!timestamp) return { text: 'GPS updated recently', isFresh: true };
+  const mins = Math.max(1, Math.floor((nowMs - timestamp) / 60000));
+  if (mins < 60) return { text: `Live GPS updated ${mins}m ago`, isFresh: true };
+  const hrs = Math.floor(mins / 60);
+  return { text: `Updated ${hrs}h ago`, isFresh: hrs <= 3 };
 }
 
 // ============================================================================
-// MAIN APPLICATION COMPONENT (UBER MONOCHROME ARCHITECTURE)
+// MAIN APPLICATION COMPONENT (MAP-FIRST MONOCHROME ARCHITECTURE)
 // ============================================================================
 export default function App() {
-  const [lang, setLang] = useState('EN');
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [toastMessage, setToastMessage] = useState(null);
 
@@ -291,10 +264,10 @@ export default function App() {
   const [session, setSession] = useState(() => safeStorage.get(SESSION_KEY, null));
   const currentRole = session?.role || 'customer';
 
-  // Active View: 'home' | 'map' | 'offers' | 'saved' | 'vendor_gps' | 'vendor_menu' | 'vendor_qr' | 'vendor_stats'
+  // Default to 'map' immediately when app opens
   const [activeTab, setActiveTab] = useState(() => {
     const savedSession = safeStorage.get(SESSION_KEY, null);
-    return savedSession?.role === 'vendor' ? 'vendor_gps' : 'home';
+    return savedSession?.role === 'vendor' ? 'vendor_gps' : 'map';
   });
 
   // Vendors State
@@ -307,17 +280,19 @@ export default function App() {
 
   // Geolocation & Saved Follows
   const [userLocation, setUserLocation] = useState({ lat: 26.885, lng: 75.815 });
-  const [locationLabel, setLocationLabel] = useState('Jaipur, IN');
   const [isLocatingUser, setIsLocatingUser] = useState(false);
   const [followedVendorIds, setFollowedVendorIds] = useState(() =>
     safeStorage.get(FOLLOWS_KEY, ['v_1'])
   );
 
+  // Map Style: 'street' | 'satellite'
+  const [mapLayerMode, setMapLayerMode] = useState('street');
+
   // Dietary Preference: 'everything' | 'veg' | 'nonveg'
   const [dietFilter, setDietFilter] = useState('everything');
-  const [showDietMenu, setShowDietMenu] = useState(false);
 
-  // Search & Filters
+  // Search Icon Drawer & Filters
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [olaSuggestions, setOlaSuggestions] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -327,14 +302,17 @@ export default function App() {
   // Map Refs
   const mapContainerRef = useRef(null);
   const leafletMapRef = useRef(null);
+  const tileLayerRef = useRef(null);
   const markersLayerRef = useRef(null);
   const userMarkerRef = useRef(null);
   const [mapReady, setMapReady] = useState(false);
 
   // Modals
   const [selectedVendorId, setSelectedVendorId] = useState(null);
-  const [showRoleModal, setShowRoleModal] = useState(false);
-  const [roleModalView, setRoleModalView] = useState('choose');
+  const [showRoleModal, setShowRoleModal] = useState(() => !safeStorage.get(SESSION_KEY, null));
+  const [roleModalView, setRoleModalView] = useState('customer_login');
+  const [vendorSubMode, setVendorSubMode] = useState('login'); // 'login' | 'register'
+  const [switchRoleLogoutWarning, setSwitchRoleLogoutWarning] = useState(false);
 
   // Customer Login
   const [customerName, setCustomerName] = useState('');
@@ -384,18 +362,69 @@ export default function App() {
   const [vendorHoursInput, setVendorHoursInput] = useState('');
   const [vendorSpecialInput, setVendorSpecialInput] = useState('');
   const [isBroadcastingGps, setIsBroadcastingGps] = useState(false);
+  const [isLiveTrackingCart, setIsLiveTrackingCart] = useState(false);
+  const watchIdRef = useRef(null);
+  const markerInstancesRef = useRef({});
   const [newMenuItemName, setNewMenuItemName] = useState('');
   const [newMenuItemPrice, setNewMenuItemPrice] = useState('');
   const [newOfferTitle, setNewOfferTitle] = useState('');
   const [newOfferDiscount, setNewOfferDiscount] = useState('');
   const [newOfferCode, setNewOfferCode] = useState('');
 
-  const t = (key) => TRANSLATIONS[lang]?.[key] || TRANSLATIONS.EN[key] || key;
+  const t = (key) => TRANSLATIONS.EN[key] || key;
+
+  const navItems = useMemo(
+    () =>
+      currentRole === 'vendor'
+        ? [
+            { id: 'vendor_gps', label: 'Store & GPS' },
+            { id: 'vendor_menu', label: 'Menu & Deals' },
+            { id: 'vendor_qr', label: 'QR Poster' },
+            { id: 'vendor_stats', label: 'Insights' },
+            { id: 'map', label: 'Map' }
+          ]
+        : [
+            { id: 'map', label: t('liveMap') },
+            { id: 'home', label: t('discover') },
+            { id: 'offers', label: t('offers') },
+            {
+              id: 'saved',
+              label: `${t('saved')}${followedVendorIds.length ? ` (${followedVendorIds.length})` : ''}`
+            }
+          ],
+    [currentRole, followedVendorIds.length]
+  );
+
+  const activeNavIndex = Math.max(
+    0,
+    navItems.findIndex((item) => item.id === activeTab)
+  );
 
   const showToast = (text, type = 'info') => {
     setToastMessage({ text, type });
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  // Auto-request User Location immediately on App Open
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      setIsLocatingUser(true);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const nextLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          setUserLocation(nextLoc);
+          setIsLocatingUser(false);
+          if (leafletMapRef.current) {
+            leafletMapRef.current.flyTo([nextLoc.lat, nextLoc.lng], 14, { duration: 0.5 });
+          }
+        },
+        () => {
+          setIsLocatingUser(false);
+        },
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    }
+  }, []);
 
   // Load Clean Geometric Font (Inter) & Leaflet
   useEffect(() => {
@@ -556,16 +585,15 @@ export default function App() {
       try {
         const res = await fetch(
           `https://api.olamaps.io/places/v1/autocomplete?input=${encodeURIComponent(
-            searchQuery.trim()
+            searchQuery
           )}&location=${userLocation.lat},${userLocation.lng}&api_key=${OLA_MAPS_API_KEY}`,
           { signal: controller.signal }
         );
+        if (!res.ok) return;
         const data = await res.json();
-        if (Array.isArray(data?.predictions)) {
-          setOlaSuggestions(data.predictions.slice(0, 4));
-        }
+        setOlaSuggestions(Array.isArray(data?.predictions) ? data.predictions.slice(0, 5) : []);
       } catch {
-        // Ignore
+        // Ignore aborted or network errors
       }
     }, 350);
 
@@ -575,7 +603,7 @@ export default function App() {
     };
   }, [searchQuery, userLocation.lat, userLocation.lng]);
 
-  // Initialize Clean Monochrome Uber-Style Leaflet Map on 'map' view
+  // Initialize Clean Monochrome / Satellite Leaflet Map on 'map' view
   useEffect(() => {
     if (!mapReady || !window.L || activeTab !== 'map' || !mapContainerRef.current) return;
 
@@ -587,96 +615,164 @@ export default function App() {
         zoomControl: false
       });
 
-      // Clean OpenStreetMap Tiles with CSS grayscale filter for sleek Uber Monochrome Map look
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      const initialTile = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap',
         maxZoom: 19,
         className: 'khaozi-mono-tiles'
       }).addTo(map);
 
+      tileLayerRef.current = initialTile;
       markersLayerRef.current = L.layerGroup().addTo(map);
       leafletMapRef.current = map;
     }
 
     const map = leafletMapRef.current;
-    const markersLayer = markersLayerRef.current;
-    markersLayer.clearLayers();
 
-    // Uber-style solid black ring with white center dot for user
-    const userIcon = L.divIcon({
-      className: 'khaozi-user-pin',
-      html: `<div style="width:18px;height:18px;background:#000000;border:4px solid #FFFFFF;border-radius:9999px;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>`,
-      iconSize: [18, 18],
-      iconAnchor: [9, 9]
-    });
-
-    if (userMarkerRef.current) {
-      userMarkerRef.current.setLatLng([userLocation.lat, userLocation.lng]);
+    // Switch between Street (Monochrome) and Satellite view
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
+    }
+    if (mapLayerMode === 'satellite') {
+      tileLayerRef.current = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        {
+          attribution: '&copy; Esri Satellite',
+          maxZoom: 19
+        }
+      ).addTo(map);
     } else {
-      userMarkerRef.current = L.marker([userLocation.lat, userLocation.lng], { icon: userIcon }).addTo(map);
+      tileLayerRef.current = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap',
+        maxZoom: 19,
+        className: 'khaozi-mono-tiles'
+      }).addTo(map);
     }
 
-    // Uber-style Sharp Black & White Pill Pins
+    const markersLayer = markersLayerRef.current;
+    const activeIds = new Set(processedVendors.map((v) => v.id));
+
+    // Remove markers that are no longer filtered in
+    Object.keys(markerInstancesRef.current).forEach((id) => {
+      if (!activeIds.has(id)) {
+        markersLayer.removeLayer(markerInstancesRef.current[id]);
+        delete markerInstancesRef.current[id];
+      }
+    });
+
+    // Smoothly glide existing moving stall markers or create new ones
     processedVendors.forEach((vendor) => {
       const isOnline = vendor.isOnline !== false;
       const isSelected = selectedVendorId === vendor.id;
-      const bg = !isOnline ? '#757575' : isSelected ? '#FFFFFF' : '#000000';
-      const text = isSelected ? '#000000' : '#FFFFFF';
-      const border = isSelected ? '2px solid #000000' : '1.5px solid #FFFFFF';
+      const bg = !isOnline ? '#E5E5E5' : isSelected ? '#000000' : '#FFFFFF';
+      const text = !isOnline ? '#737373' : isSelected ? '#FFFFFF' : '#000000';
+      const border = !isOnline
+        ? '1px solid #D4D4D4'
+        : isSelected
+        ? '1.5px solid #FFFFFF'
+        : '1px solid rgba(0,0,0,0.12)';
       const shortName = vendor.name.length > 20 ? `${vendor.name.slice(0, 19)}…` : vendor.name;
+      const distLabel = vendor.distanceKm !== null ? `${vendor.distanceKm.toFixed(1)} km` : `${vendor.rating}★`;
 
       const pinHtml = `
-        <div style="display:inline-flex;align-items:center;gap:6px;background:${bg};color:${text};border:${border};padding:6px 10px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.22);font-family:'Inter',sans-serif;white-space:nowrap;cursor:pointer;">
-          <span style="width:7px;height:7px;border-radius:9999px;background:${vendor.isVeg ? '#16A34A' : '#DC2626'};flex-shrink:0;"></span>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:${bg};color:${text};border:${border};padding:7px 14px;border-radius:9999px;box-shadow:0 10px 25px -5px rgba(0,0,0,0.18),0 4px 10px -2px rgba(0,0,0,0.08);font-family:'Inter',sans-serif;white-space:nowrap;cursor:pointer;transition:all 0.35s cubic-bezier(0.32,0.72,0,1);${!isOnline ? 'opacity:0.85;filter:grayscale(100%);' : ''}">
           <span style="font-size:11px;font-weight:700;letter-spacing:-0.01em;">${shortName}</span>
-          <span style="font-size:10px;font-weight:600;opacity:0.8;">${vendor.rating}★</span>
+          ${isOnline ? `<span style="font-size:10px;font-weight:600;opacity:0.75;">${distLabel}</span>` : ''}
         </div>
       `;
 
       const stallIcon = L.divIcon({
         className: 'khaozi-uber-pin',
         html: pinHtml,
-        iconSize: [165, 32],
-        iconAnchor: [82, 16]
+        iconSize: [160, 34],
+        iconAnchor: [80, 17]
       });
 
-      const marker = L.marker([vendor.lat, vendor.lng], { icon: stallIcon });
-      marker.on('click', () => {
-        setSelectedVendorId(vendor.id);
-        setActiveSheetTab('overview');
-        updateVendorInDB(vendor.id, { profileViews: (vendor.profileViews || 0) + 1 });
-        map.flyTo([vendor.lat, vendor.lng], 15, { duration: 0.45 });
-      });
-      marker.addTo(markersLayer);
+      const existingMarker = markerInstancesRef.current[vendor.id];
+      if (existingMarker) {
+        existingMarker.setLatLng([vendor.lat, vendor.lng]);
+        existingMarker.setIcon(stallIcon);
+      } else {
+        const marker = L.marker([vendor.lat, vendor.lng], { icon: stallIcon });
+        marker.on('click', () => {
+          setSelectedVendorId(vendor.id);
+          setActiveSheetTab('overview');
+          updateVendorInDB(vendor.id, { profileViews: (vendor.profileViews || 0) + 1 });
+          map.flyTo([vendor.lat, vendor.lng], 15, { duration: 0.45 });
+        });
+        marker.addTo(markersLayer);
+        markerInstancesRef.current[vendor.id] = marker;
+      }
     });
 
     setTimeout(() => map.invalidateSize(), 100);
-  }, [mapReady, activeTab, processedVendors, userLocation, selectedVendorId]);
+  }, [mapReady, activeTab, mapLayerMode, processedVendors, userLocation, selectedVendorId]);
 
   useEffect(() => {
     return () => {
       if (leafletMapRef.current) {
         leafletMapRef.current.remove();
         leafletMapRef.current = null;
+        tileLayerRef.current = null;
         userMarkerRef.current = null;
+        markerInstancesRef.current = {};
       }
     };
   }, [activeTab]);
 
-  const allOffers = useMemo(() => {
-    const list = [];
-    vendors.forEach((v) => {
-      (v.offers || []).forEach((o) => list.push({ ...o, vendor: v }));
-    });
-    return list;
-  }, [vendors]);
+  // Continuous GPS watch for moving street carts when Vendor enables Live Auto-Track
+  useEffect(() => {
+    if (!isLiveTrackingCart || !managingVendor?.id) {
+      if (watchIdRef.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
+      return;
+    }
 
-  // GPS Location
-  const triggerDeviceLocationAccess = (onDone) => {
     if (!navigator.geolocation) {
-      setUserLocation({ lat: 26.8982, lng: 75.8295 });
-      setLocationLabel('Raja Park, Jaipur');
-      if (onDone) onDone();
+      showToast('GPS not supported on this device', 'error');
+      setIsLiveTrackingCart(false);
+      return;
+    }
+
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        updateVendorInDB(managingVendor.id, {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          isOnline: true,
+          lastLocationUpdatedAt: Date.now()
+        });
+      },
+      () => {
+        showToast('Unable to stream continuous GPS', 'error');
+        setIsLiveTrackingCart(false);
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+    );
+
+    return () => {
+      if (watchIdRef.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
+    };
+  }, [isLiveTrackingCart, managingVendor?.id]);
+
+  const allOffers = useMemo(
+    () =>
+      vendors.flatMap((v) =>
+        (v.offers || []).map((offer) => ({
+          ...offer,
+          vendor: v
+        }))
+      ),
+    [vendors]
+  );
+
+  const triggerDeviceLocationAccess = (onComplete) => {
+    if (!navigator.geolocation) {
+      if (onComplete) onComplete();
       return;
     }
     setIsLocatingUser(true);
@@ -684,26 +780,21 @@ export default function App() {
       (pos) => {
         const nextLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setUserLocation(nextLoc);
-        setLocationLabel('Current GPS Location');
         setIsLocatingUser(false);
         if (leafletMapRef.current) {
-          leafletMapRef.current.flyTo([nextLoc.lat, nextLoc.lng], 14, { duration: 0.5 });
+          leafletMapRef.current.flyTo([nextLoc.lat, nextLoc.lng], 15, { duration: 0.45 });
         }
-        showToast('Live GPS location updated');
-        if (onDone) onDone();
+        if (onComplete) onComplete();
       },
       () => {
-        setUserLocation({ lat: 26.8982, lng: 75.8295 });
-        setLocationLabel('Jaipur, IN');
         setIsLocatingUser(false);
-        showToast('Using Jaipur central location');
-        if (onDone) onDone();
+        showToast('Could not fetch GPS location', 'error');
+        if (onComplete) onComplete();
       },
       { enableHighAccuracy: true, timeout: 6000 }
     );
   };
 
-  // Auth & Actions
   const triggerCustomerOtp = () => {
     const cleanPhone = customerPhone.replace(/\D/g, '');
     if (!customerName.trim() || cleanPhone.length < 10) {
@@ -864,7 +955,7 @@ export default function App() {
 
   const handleLogout = () => {
     updateSession(null);
-    setActiveTab('home');
+    setActiveTab('map');
     setShowRoleModal(false);
     showToast('Logged out');
   };
@@ -1082,6 +1173,12 @@ export default function App() {
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .khaozi-spring-pill {
+          transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), width 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .khaozi-capsule-shadow {
+          box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.10), 0 2px 6px -1px rgba(0, 0, 0, 0.05);
+        }
       `}</style>
 
       {/* MINIMAL UBER TOAST */}
@@ -1101,263 +1198,140 @@ export default function App() {
       {/* CRISP WHITE MINIMAL KHAOZI HEADER                                    */}
       {/* ==================================================================== */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md text-black border-b border-neutral-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          {/* LEFT: CLEAN BRAND WORDMARK + MINIMAL TABS */}
-          <div className="flex items-center gap-8">
-            <button
-              onClick={() => setActiveTab(currentRole === 'vendor' ? 'vendor_gps' : 'home')}
-              className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-black"
-            >
-              <span className="w-2.5 h-2.5 rounded-full bg-black inline-block" />
-              <span>KHAOZI</span>
-            </button>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          {/* LEFT: ENLARGED BLACK DOT PROFILE BUTTON + KHAOZI + NAVIGATION */}
+          <div className="flex items-center gap-4 sm:gap-6">
+            <div className="flex items-center gap-2.5">
+              {/* Enlarged black dot next to KHAOZI acts directly as the Profile button */}
+              <button
+                onClick={() => {
+                  setSwitchRoleLogoutWarning(false);
+                  setRoleModalView(session?.role === 'vendor' ? 'vendor_login' : 'customer_login');
+                  setShowRoleModal(true);
+                }}
+                className="w-8 h-8 rounded-full bg-black hover:bg-neutral-800 text-white flex items-center justify-center transition-transform active:scale-95 shrink-0 shadow-sm"
+                title={session ? session.contact : 'Profile / Login'}
+              >
+                {session?.contact ? (
+                  <span className="text-xs font-bold uppercase">
+                    {session.contact.trim().charAt(0)}
+                  </span>
+                ) : (
+                  <User className="w-4 h-4 text-white" />
+                )}
+              </button>
 
-            <nav className="hidden md:flex items-center gap-1.5">
-              {currentRole === 'vendor' ? (
-                <>
-                  {[
-                    { id: 'vendor_gps', label: 'Store & GPS' },
-                    { id: 'vendor_menu', label: 'Menu & Deals' },
-                    { id: 'vendor_qr', label: 'QR Poster' },
-                    { id: 'vendor_stats', label: 'Insights' },
-                    { id: 'map', label: 'Live Map' }
-                  ].map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => setActiveTab(item.id)}
-                      className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                        activeTab === item.id
-                          ? 'bg-black text-white'
-                          : 'text-neutral-600 hover:bg-neutral-100 hover:text-black'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </>
-              ) : (
-                <>
-                  {[
-                    { id: 'home', label: t('discover') },
-                    { id: 'map', label: t('liveMap') },
-                    { id: 'offers', label: t('offers') },
-                    { id: 'saved', label: `${t('saved')}${followedVendorIds.length ? ` (${followedVendorIds.length})` : ''}` }
-                  ].map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => setActiveTab(item.id)}
-                      className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
-                        activeTab === item.id
-                          ? 'bg-black text-white'
-                          : 'text-neutral-600 hover:bg-neutral-100 hover:text-black'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </>
-              )}
+              <button
+                onClick={() => setActiveTab(currentRole === 'vendor' ? 'vendor_gps' : 'map')}
+                className="text-lg sm:text-xl font-extrabold tracking-tight text-black"
+              >
+                KHAOZI
+              </button>
+            </div>
+
+            {/* DRIBBBLE-STYLE SLIDING CAPSULE NAVIGATION */}
+            <nav
+              className="hidden md:grid relative bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow"
+              style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+            >
+              <div
+                className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black shadow-sm pointer-events-none"
+                style={{
+                  width: `calc((100% - 8px) / ${navItems.length})`,
+                  transform: `translateX(${activeNavIndex * 100}%)`
+                }}
+              />
+              {navItems.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`relative z-10 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors duration-300 text-center whitespace-nowrap ${
+                      isActive ? 'text-white' : 'text-neutral-400 hover:text-neutral-800'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </nav>
           </div>
 
-          {/* RIGHT: DIETARY FILTER, LANGUAGE, AUTH */}
-          <div className="flex items-center gap-2">
-            {/* Minimal Dietary Selector */}
-            <div className="relative">
+          {/* RIGHT: SINGLE-CLICK DIET TOGGLE (All -> Veg -> Non) + EXPANDABLE SEARCH */}
+          <div className="flex items-center gap-2.5">
+            {currentRole === 'customer' && (
               <button
-                onClick={() => setShowDietMenu(!showDietMenu)}
-                className="px-3 py-2 rounded-lg border border-neutral-200 text-xs font-semibold text-black hover:bg-neutral-100 flex items-center gap-2 transition-colors"
-                title="Dietary Preference"
+                onClick={() =>
+                  setDietFilter((prev) =>
+                    prev === 'everything' ? 'veg' : prev === 'veg' ? 'nonveg' : 'everything'
+                  )
+                }
+                className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all duration-300 active:scale-95 khaozi-capsule-shadow ${
+                  dietFilter === 'veg'
+                    ? 'bg-[#16A34A] text-white'
+                    : dietFilter === 'nonveg'
+                    ? 'bg-[#DC2626] text-white'
+                    : 'bg-white border border-neutral-200/90 text-black hover:border-neutral-300'
+                }`}
+                title="Click to switch: All → Veg → Non"
               >
-                <DietaryDot mode={dietFilter} />
-                <span className="hidden sm:inline">
-                  {dietFilter === 'veg' ? 'Veg only' : dietFilter === 'nonveg' ? 'Non-veg' : 'All'}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-neutral-500" />
+                {dietFilter === 'veg' ? 'Veg' : dietFilter === 'nonveg' ? 'Non' : 'All'}
               </button>
-
-              {showDietMenu && (
-                <>
-                  <div className="fixed inset-0 z-40" onClick={() => setShowDietMenu(false)} />
-                  <div className="absolute right-0 mt-2 w-44 bg-white text-black rounded-xl shadow-xl border border-neutral-200 py-1.5 z-50 text-xs font-medium">
-                    {[
-                      { id: 'veg', label: 'Veg only' },
-                      { id: 'nonveg', label: 'Non-veg only' },
-                      { id: 'everything', label: 'Everything' }
-                    ].map((opt) => (
-                      <button
-                        key={opt.id}
-                        onClick={() => {
-                          setDietFilter(opt.id);
-                          setShowDietMenu(false);
-                          showToast(`Showing: ${opt.label}`);
-                        }}
-                        className="w-full px-3.5 py-2.5 text-left hover:bg-neutral-100 flex items-center justify-between"
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <DietaryDot mode={opt.id} />
-                          <span>{opt.label}</span>
-                        </span>
-                        {dietFilter === opt.id && <span className="font-bold">✓</span>}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-
-            <button
-              onClick={() => setLang(lang === 'EN' ? 'HI' : 'EN')}
-              className="px-2.5 py-2 rounded-lg text-xs font-semibold text-neutral-600 hover:bg-neutral-100 hover:text-black flex items-center gap-1 transition-colors"
-            >
-              <Globe className="w-3.5 h-3.5" />
-              <span>{lang}</span>
-            </button>
-
-            {session ? (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    setRoleModalView('choose');
-                    setShowRoleModal(true);
-                  }}
-                  className="px-3 py-2 rounded-lg text-xs font-semibold text-black hover:bg-neutral-100"
-                >
-                  {session.contact.split(' ')[0]}
-                </button>
-                <button
-                  onClick={handleLogout}
-                  className="bg-black text-white hover:bg-neutral-800 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors"
-                >
-                  Log out
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    setRoleModalView('customer_login');
-                    setShowRoleModal(true);
-                  }}
-                  className="px-3 py-2 rounded-lg text-xs font-semibold text-neutral-700 hover:bg-neutral-100 transition-colors"
-                >
-                  Log in
-                </button>
-                <button
-                  onClick={() => {
-                    setRoleModalView('choose');
-                    setShowRoleModal(true);
-                  }}
-                  className="bg-black text-white hover:bg-neutral-800 px-4 py-2 rounded-lg text-xs font-semibold transition-colors"
-                >
-                  For Vendors
-                </button>
-              </div>
             )}
-          </div>
-        </div>
 
-        {/* MOBILE SUB-NAV */}
-        <div className="flex md:hidden items-center gap-1.5 px-4 pb-2.5 overflow-x-auto no-scrollbar text-xs">
-          {(currentRole === 'vendor'
-            ? [
-                { id: 'vendor_gps', label: 'Store & GPS' },
-                { id: 'vendor_menu', label: 'Menu & Deals' },
-                { id: 'vendor_qr', label: 'QR Poster' },
-                { id: 'vendor_stats', label: 'Stats' },
-                { id: 'map', label: 'Live Map' }
-              ]
-            : [
-                { id: 'home', label: t('discover') },
-                { id: 'map', label: t('liveMap') },
-                { id: 'offers', label: t('offers') },
-                { id: 'saved', label: t('saved') }
-              ]
-          ).map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap ${
-                activeTab === item.id ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-700'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </header>
+            {/* Expandable Search Icon on Right (includes Category Pills inside) */}
+            {isSearchOpen ? (
+              <div className="relative flex items-center bg-white rounded-full px-3.5 py-1.5 w-48 sm:w-72 border border-neutral-200 khaozi-capsule-shadow transition-all">
+                <Search className="w-3.5 h-3.5 text-neutral-400 shrink-0 mr-2" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t('searchPlaceholder')}
+                  className="w-full bg-transparent text-xs font-medium outline-none"
+                />
+                <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    setOlaSuggestions([]);
+                    setIsSearchOpen(false);
+                  }}
+                  className="text-neutral-400 hover:text-black ml-1 transition-colors"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
 
-      {/* ==================================================================== */}
-      {/* VIEW 1: ORIGINAL KHAOZI MINIMAL MONOCHROME DISCOVERY                 */}
-      {/* ==================================================================== */}
-      {(activeTab === 'home' || activeTab === 'saved') && (
-        <main className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-10">
-          {/* COMPACT, AIRY SEARCH & LOCATION HEADER */}
-          <section className="max-w-3xl space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 text-xs font-semibold text-neutral-700">
-              <span className="w-2 h-2 rounded-full bg-black animate-pulse" />
-              <span>
-                {activeTab === 'saved'
-                  ? `${processedVendors.length} saved carts`
-                  : `${processedVendors.filter((v) => v.isOnline !== false).length} carts live in ${locationLabel}`}
-              </span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-black leading-[1.12]">
-              {activeTab === 'saved' ? 'Your saved street carts.' : t('heroTitle')}
-            </h1>
-
-            {activeTab === 'home' && (
-              <>
-                <p className="text-sm sm:text-base text-neutral-600 max-w-xl leading-relaxed">
-                  {t('heroSubtitle')}
-                </p>
-
-                {/* SINGLE SLEEK SEARCH BAR + GPS BUTTON */}
-                <div className="relative pt-1">
-                  <div className="flex flex-col sm:flex-row gap-2.5">
-                    <div className="flex-1 flex items-center gap-3 bg-[#F5F5F5] focus-within:bg-white focus-within:ring-2 focus-within:ring-black rounded-xl px-4 py-3.5 transition-all">
-                      <Search className="w-4 h-4 text-neutral-500 shrink-0" />
-                      <input
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder={t('searchPlaceholder')}
-                        className="flex-1 bg-transparent text-sm font-medium text-black outline-none placeholder:text-neutral-500"
-                      />
-                      {searchQuery && (
+                <div className="absolute right-0 top-11 w-72 sm:w-80 bg-white text-black rounded-2xl khaozi-capsule-shadow border border-neutral-200 overflow-hidden z-50">
+                  {/* Food Categories inside Search */}
+                  <div className="p-3 border-b border-neutral-100">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">
+                      Categories
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {FOOD_CATEGORIES.map((cat) => (
                         <button
+                          key={cat}
                           onClick={() => {
-                            setSearchQuery('');
-                            setOlaSuggestions([]);
+                            setSelectedCategory(cat);
+                            setIsSearchOpen(false);
                           }}
-                          className="text-neutral-400 hover:text-black"
+                          className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all duration-300 active:scale-95 ${
+                            selectedCategory === cat
+                              ? 'bg-black text-white'
+                              : 'bg-[#F6F6F6] text-neutral-600 hover:text-black'
+                          }`}
                         >
-                          <X className="w-4 h-4" />
+                          {cat === 'All' ? 'All Food' : cat.split(' / ')[0]}
                         </button>
-                      )}
+                      ))}
                     </div>
-
-                    <button
-                      onClick={() => triggerDeviceLocationAccess()}
-                      className="px-4 py-3.5 rounded-xl border border-neutral-200 hover:border-black bg-white text-black text-xs font-semibold flex items-center justify-center gap-2 shrink-0 transition-colors"
-                    >
-                      <Crosshair className={`w-4 h-4 ${isLocatingUser ? 'animate-spin' : ''}`} />
-                      <span>{isLocatingUser ? 'Locating...' : 'Near me'}</span>
-                    </button>
-
-                    <button
-                      onClick={() => setActiveTab('map')}
-                      className="px-6 py-3.5 rounded-xl bg-black hover:bg-neutral-800 text-white text-xs font-semibold flex items-center justify-center gap-2 shrink-0 transition-colors"
-                    >
-                      <MapPin className="w-4 h-4" />
-                      <span>{t('seeStalls')}</span>
-                    </button>
                   </div>
 
-                  {/* OLA MAPS PLACE AUTOCOMPLETE DROPDOWN */}
+                  {/* Ola Maps Autocomplete Results */}
                   {olaSuggestions.length > 0 && (
-                    <div className="mt-2 bg-white text-black rounded-xl shadow-xl border border-neutral-200 overflow-hidden">
+                    <div>
                       {olaSuggestions.map((place, idx) => (
                         <button
                           key={place.place_id || idx}
@@ -1365,236 +1339,305 @@ export default function App() {
                             const lat = place.geometry?.location?.lat;
                             const lng = place.geometry?.location?.lng;
                             if (lat && lng) setUserLocation({ lat, lng });
-                            const main = place.structured_formatting?.main_text || place.description || '';
-                            setLocationLabel(main);
                             setSearchQuery('');
                             setOlaSuggestions([]);
+                            setIsSearchOpen(false);
                             setActiveTab('map');
                           }}
-                          className="w-full px-4 py-3 text-left hover:bg-neutral-100 border-b last:border-b-0 border-neutral-100 flex items-center gap-3 text-xs"
+                          className="w-full px-4 py-2.5 text-left hover:bg-neutral-100 border-b last:border-b-0 border-neutral-100 text-xs"
                         >
-                          <MapPin className="w-4 h-4 shrink-0 text-neutral-500" />
-                          <div>
-                            <p className="font-semibold">
-                              {place.structured_formatting?.main_text || place.description}
-                            </p>
-                            {place.structured_formatting?.secondary_text && (
-                              <p className="text-neutral-500">{place.structured_formatting.secondary_text}</p>
-                            )}
-                          </div>
+                          <p className="font-semibold truncate">
+                            {place.structured_formatting?.main_text || place.description}
+                          </p>
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
-              </>
-            )}
-          </section>
-
-          {/* CLEAN CATEGORY FILTER STRIP */}
-          <section className="space-y-6">
-            {activeTab === 'home' && (
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 border-b border-neutral-200">
-                <button
-                  onClick={() => setOpenOnlyFilter(!openOnlyFilter)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap mb-2 ${
-                    openOnlyFilter
-                      ? 'bg-black text-white'
-                      : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
-                  }`}
-                >
-                  Open now
-                </button>
-                {FOOD_CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setSelectedCategory(cat)}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap mb-2 ${
-                      selectedCategory === cat
-                        ? 'bg-black text-white'
-                        : 'text-neutral-600 hover:bg-neutral-100 hover:text-black'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {/* CLEAN MONOCHROME STALL GRID */}
-            {processedVendors.length === 0 ? (
-              <div className="border border-neutral-200 rounded-2xl p-10 text-center space-y-3">
-                <p className="text-sm font-semibold text-black">No carts match your current filter.</p>
-                <button
-                  onClick={() => {
-                    setSelectedCategory('All');
-                    setOpenOnlyFilter(false);
-                    setDietFilter('everything');
-                    setSearchQuery('');
-                    setActiveTab('home');
-                  }}
-                  className="bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-lg"
-                >
-                  Reset filters
-                </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {processedVendors.map((v) => {
-                  const isOnline = v.isOnline !== false;
-                  return (
-                    <div
-                      key={v.id}
-                      onClick={() => {
-                        setSelectedVendorId(v.id);
-                        setActiveSheetTab('overview');
-                        updateVendorInDB(v.id, { profileViews: (v.profileViews || 0) + 1 });
-                      }}
-                      className="group bg-white border border-neutral-200 hover:border-black rounded-2xl overflow-hidden cursor-pointer transition-all flex flex-col justify-between"
-                    >
-                      <div>
-                        <div className="relative h-48 bg-neutral-100 overflow-hidden">
-                          <img
-                            src={v.photoUrl}
-                            alt={v.name}
-                            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                          />
-                          <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-md text-[11px] font-semibold text-black flex items-center gap-1.5">
-                            <DietaryDot mode={v.isVeg ? 'veg' : 'nonveg'} />
-                            <span>{isOnline ? 'Open' : 'Offline'}</span>
-                          </div>
-                          <div className="absolute top-3 right-3 bg-black text-white px-2.5 py-1 rounded-md text-[11px] font-semibold">
-                            {v.rating} ★
-                          </div>
-                        </div>
+              <button
+                onClick={() => setIsSearchOpen(true)}
+                className="relative w-9 h-9 rounded-full bg-white border border-neutral-200/90 khaozi-capsule-shadow hover:border-neutral-300 active:scale-95 flex items-center justify-center text-black transition-all"
+                title="Search & Categories"
+              >
+                <Search className="w-4 h-4" />
+                {selectedCategory !== 'All' && (
+                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-black border-2 border-white" />
+                )}
+              </button>
+            )}
+          </div>
+        </div>
 
-                        <div className="p-5 space-y-1.5">
-                          <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-                            {v.category}
-                          </p>
-                          <h3 className="text-base font-bold text-black leading-snug">{v.name}</h3>
-                          <p className="text-xs text-neutral-600 line-clamp-1">{v.landmark}</p>
-                          {v.distanceKm !== null && (
-                            <p className="text-xs text-neutral-500 pt-1">
-                              {v.distanceKm.toFixed(1)} km away • {v.freshness.text}
-                            </p>
-                          )}
+        {/* MOBILE SLIDING CAPSULE SUB-NAV */}
+        <div className="flex md:hidden px-4 pb-2.5">
+          <div
+            className="relative grid w-full bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow"
+            style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+          >
+            <div
+              className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
+              style={{
+                width: `calc((100% - 8px) / ${navItems.length})`,
+                transform: `translateX(${activeNavIndex * 100}%)`
+              }}
+            />
+            {navItems.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`relative z-10 py-1.5 rounded-full text-[11px] font-semibold transition-colors duration-300 truncate px-1 ${
+                    isActive ? 'text-white' : 'text-neutral-400'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </header>
+
+      {/* ==================================================================== */}
+      {/* VIEW 1: CLEAN LIST VIEW (NO CLUTTER, NO EXTRA HEADINGS)              */}
+      {/* ==================================================================== */}
+      {(activeTab === 'home' || activeTab === 'saved') && (
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+          {/* MINIMAL DISH & FILTER BAR */}
+          {activeTab === 'home' && (
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+              <button
+                onClick={() => setOpenOnlyFilter(!openOnlyFilter)}
+                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300 active:scale-95 whitespace-nowrap ${
+                  openOnlyFilter
+                    ? 'bg-black text-white khaozi-capsule-shadow'
+                    : 'bg-white border border-neutral-200/90 text-neutral-500 hover:text-black khaozi-capsule-shadow'
+                }`}
+              >
+                Open now
+              </button>
+              {FOOD_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all duration-300 active:scale-95 whitespace-nowrap ${
+                    selectedCategory === cat
+                      ? 'bg-black text-white khaozi-capsule-shadow'
+                      : 'bg-white border border-neutral-200/90 text-neutral-500 hover:text-black khaozi-capsule-shadow'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* CLEAN STALL GRID */}
+          {processedVendors.length === 0 ? (
+            <div className="border border-neutral-200 rounded-2xl p-10 text-center space-y-3">
+              <p className="text-sm font-semibold text-black">No stalls found.</p>
+              <button
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setOpenOnlyFilter(false);
+                  setDietFilter('everything');
+                  setSearchQuery('');
+                  setActiveTab('map');
+                }}
+                className="bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-lg"
+              >
+                Reset
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+              {processedVendors.map((v) => {
+                const isOnline = v.isOnline !== false;
+                return (
+                  <div
+                    key={v.id}
+                    onClick={() => {
+                      setSelectedVendorId(v.id);
+                      setActiveSheetTab('overview');
+                      updateVendorInDB(v.id, { profileViews: (v.profileViews || 0) + 1 });
+                    }}
+                    className="group bg-white border border-neutral-200 hover:border-black rounded-2xl overflow-hidden cursor-pointer transition-all flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="relative h-44 bg-neutral-100 overflow-hidden">
+                        <img
+                          src={v.photoUrl}
+                          alt={v.name}
+                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                        />
+                        <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] font-semibold text-black khaozi-capsule-shadow">
+                          <span>{isOnline ? 'Open' : 'Offline'}</span>
+                        </div>
+                        <div className="absolute top-3 right-3 bg-black text-white px-3 py-1 rounded-full text-[11px] font-semibold khaozi-capsule-shadow">
+                          {v.rating} ★
                         </div>
                       </div>
 
-                      <div className="px-5 py-3.5 border-t border-neutral-100 flex items-center justify-between">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedVendorId(v.id);
-                            setActiveSheetTab('menu');
-                          }}
-                          className="text-xs font-semibold text-neutral-700 hover:text-black"
-                        >
-                          View menu ({(v.menu || []).length})
-                        </button>
-
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleGetDirections(v);
-                          }}
-                          className="bg-black text-white hover:bg-neutral-800 text-xs font-semibold px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition-colors"
-                        >
-                          <span>{t('directions')}</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
+                      <div className="p-4 space-y-1">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+                          {v.category}
+                        </p>
+                        <h3 className="text-base font-bold text-black leading-snug">{v.name}</h3>
+                        <p className="text-xs text-neutral-600 line-clamp-1">{v.landmark}</p>
+                        {v.distanceKm !== null && (
+                          <p className="text-xs text-neutral-500 pt-0.5">
+                            {v.distanceKm.toFixed(1)} km away
+                          </p>
+                        )}
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+
+                    <div className="px-4 py-3 border-t border-neutral-100 flex items-center justify-between">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedVendorId(v.id);
+                          setActiveSheetTab('menu');
+                        }}
+                        className="text-xs font-semibold text-neutral-700 hover:text-black"
+                      >
+                        Menu ({(v.menu || []).length})
+                      </button>
+
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleGetDirections(v);
+                        }}
+                        className="bg-black text-white hover:bg-neutral-800 active:scale-95 text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 transition-all khaozi-capsule-shadow"
+                      >
+                        <span>{t('directions')}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </main>
       )}
 
       {/* ==================================================================== */}
-      {/* VIEW 2: FULL-SCREEN GRAYSCALE LIVE MAP                               */}
+      {/* VIEW 2: FULL-SCREEN LIVE MAP (DEFAULT HOME SCREEN)                   */}
       {/* ==================================================================== */}
       {activeTab === 'map' && (
-        <div className="relative h-[calc(100vh-4rem)] w-full overflow-hidden bg-neutral-100">
+        <div className="relative h-[calc(100vh-3.5rem)] w-full overflow-hidden bg-neutral-100">
           <div ref={mapContainerRef} className="absolute inset-0 z-0" />
 
-          {/* Floating Top Controls */}
-          <div className="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-            <div className="pointer-events-auto flex items-center gap-2 bg-white border border-neutral-200 shadow-lg rounded-xl px-3.5 py-2.5 w-full sm:w-80">
-              <Search className="w-4 h-4 text-neutral-500 shrink-0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter carts on map..."
-                className="flex-1 text-xs font-medium bg-transparent outline-none"
-              />
-              {searchQuery && (
-                <button onClick={() => setSearchQuery('')}>
-                  <X className="w-3.5 h-3.5 text-neutral-500" />
-                </button>
-              )}
-            </div>
-
-            <div className="pointer-events-auto flex items-center gap-2">
-              <button
-                onClick={() => triggerDeviceLocationAccess()}
-                className="bg-white border border-neutral-200 hover:border-black shadow-lg px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5"
-              >
-                <Crosshair className={`w-3.5 h-3.5 ${isLocatingUser ? 'animate-spin' : ''}`} />
-                <span>My GPS</span>
-              </button>
-              <button
-                onClick={() => setShowSuggestModal(true)}
-                className="bg-black text-white shadow-lg px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5"
-              >
-                <MessageSquarePlus className="w-3.5 h-3.5" />
-                <span>Spot a cart</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Bottom Horizontal Cart Cards */}
-          <div className="absolute bottom-4 left-4 right-4 z-20 flex gap-3 overflow-x-auto no-scrollbar pb-1">
-            {processedVendors.map((v) => (
+          {/* Bottom-Right Map Controls: Dribbble Sliding Capsule (Map | Satellite) + GPS + Spot Cart */}
+          <div className="absolute bottom-32 right-3 z-20 flex flex-col items-end gap-2.5">
+            {/* Exact Dribbble-style Dual Sliding Pill Switcher */}
+            <div className="relative grid grid-cols-2 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow w-44">
               <div
-                key={v.id}
-                onClick={() => {
-                  setSelectedVendorId(v.id);
-                  setActiveSheetTab('overview');
-                  if (leafletMapRef.current) {
-                    leafletMapRef.current.flyTo([v.lat, v.lng], 15, { duration: 0.4 });
-                  }
+                className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
+                style={{
+                  width: 'calc(50% - 4px)',
+                  transform: mapLayerMode === 'satellite' ? 'translateX(100%)' : 'translateX(0%)'
                 }}
-                className={`min-w-[270px] bg-white border rounded-xl p-3.5 shadow-lg cursor-pointer transition-all flex items-center justify-between gap-3 ${
-                  selectedVendorId === v.id ? 'border-black ring-1 ring-black' : 'border-neutral-200'
+              />
+              <button
+                onClick={() => setMapLayerMode('street')}
+                className={`relative z-10 py-1.5 rounded-full text-xs font-semibold transition-colors duration-300 ${
+                  mapLayerMode === 'street' ? 'text-white' : 'text-neutral-400 hover:text-neutral-700'
                 }`}
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-500">
-                    <DietaryDot mode={v.isVeg ? 'veg' : 'nonveg'} />
-                    <span>{v.isOnline !== false ? 'Open' : 'Offline'}</span>
-                    <span>•</span>
-                    <span>{v.distanceKm ? `${v.distanceKm.toFixed(1)} km` : v.category}</span>
-                  </div>
-                  <p className="font-bold text-xs text-black truncate mt-0.5">{v.name}</p>
-                  <p className="text-[11px] text-neutral-500 truncate">{v.landmark}</p>
-                </div>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleGetDirections(v);
+                Map
+              </button>
+              <button
+                onClick={() => setMapLayerMode('satellite')}
+                className={`relative z-10 py-1.5 rounded-full text-xs font-semibold transition-colors duration-300 ${
+                  mapLayerMode === 'satellite' ? 'text-white' : 'text-neutral-400 hover:text-neutral-700'
+                }`}
+              >
+                Satellite
+              </button>
+            </div>
+
+            <button
+              onClick={() => triggerDeviceLocationAccess()}
+              className="bg-white border border-neutral-200/90 hover:border-neutral-300 active:scale-95 transition-all khaozi-capsule-shadow p-3 rounded-full text-black"
+              title="My Location"
+            >
+              <Crosshair className={`w-4 h-4 ${isLocatingUser ? 'animate-spin' : ''}`} />
+            </button>
+
+            <button
+              onClick={() => setShowSuggestModal(true)}
+              className="bg-black text-white hover:bg-neutral-800 active:scale-95 transition-all khaozi-capsule-shadow p-3 rounded-full"
+              title="Add a Street Cart"
+            >
+              <MessageSquarePlus className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Bottom Horizontal Nearby Food Options */}
+          <div className="absolute bottom-3 left-3 right-3 z-20 flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+            {processedVendors.map((v) => {
+              const isOnline = v.isOnline !== false;
+              return (
+                <div
+                  key={v.id}
+                  onClick={() => {
+                    setSelectedVendorId(v.id);
+                    setActiveSheetTab('overview');
+                    if (leafletMapRef.current) {
+                      leafletMapRef.current.flyTo([v.lat, v.lng], 15, { duration: 0.4 });
+                    }
                   }}
-                  className="bg-black text-white p-2.5 rounded-lg shrink-0"
-                  title="Directions"
+                  className={`min-w-[260px] border rounded-2xl p-3 khaozi-capsule-shadow cursor-pointer transition-all flex items-center justify-between gap-3 ${
+                    !isOnline
+                      ? 'bg-neutral-200/90 border-neutral-300 text-neutral-500 grayscale'
+                      : selectedVendorId === v.id
+                      ? 'bg-white border-black ring-1 ring-black'
+                      : 'bg-white border-neutral-200'
+                  }`}
                 >
-                  <Navigation className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ))}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src={v.photoUrl}
+                      alt={v.name}
+                      className="w-12 h-12 rounded-xl object-cover shrink-0 bg-neutral-100"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-neutral-500">
+                        {isOnline && v.distanceKm !== null && (
+                          <>
+                            <span>{v.distanceKm.toFixed(1)} km</span>
+                            <span>•</span>
+                          </>
+                        )}
+                        <span>{v.category.split(' / ')[0]}</span>
+                      </div>
+                      <p className={`font-bold text-xs truncate mt-0.5 ${isOnline ? 'text-black' : 'text-neutral-600'}`}>
+                        {v.name}
+                      </p>
+                      <p className="text-[11px] text-neutral-500 truncate">{v.landmark}</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleGetDirections(v);
+                    }}
+                    className={`p-2.5 rounded-full shrink-0 transition-transform active:scale-95 ${
+                      isOnline ? 'bg-black text-white' : 'bg-neutral-400 text-white'
+                    }`}
+                    title="Directions"
+                  >
+                    <Navigation className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -1679,24 +1722,39 @@ export default function App() {
           {activeTab === 'vendor_gps' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="border border-neutral-200 rounded-2xl p-5 space-y-4 text-xs">
-                <h3 className="text-base font-bold">Broadcast live cart location</h3>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-bold">Moving cart live GPS</h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !isLiveTrackingCart;
+                      setIsLiveTrackingCart(next);
+                      showToast(next ? 'Auto-tracking moving cart GPS' : 'Auto-tracking paused');
+                    }}
+                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold transition-all khaozi-capsule-shadow ${
+                      isLiveTrackingCart ? 'bg-black text-white' : 'bg-[#F6F6F6] text-neutral-600'
+                    }`}
+                  >
+                    {isLiveTrackingCart ? '● Live Moving GPS ON' : 'Auto-Track Cart'}
+                  </button>
+                </div>
                 <p className="text-neutral-600">
-                  Update your exact chowk or metro gate pin so nearby customers can find your cart.
+                  Keep Auto-Track ON while moving your cart, or tap below whenever you stop at a new chowk.
                 </p>
                 <input
                   type="text"
-                  placeholder={`Landmark (current: ${managingVendor.landmark})`}
+                  placeholder={`Current chowk / gate (${managingVendor.landmark})`}
                   value={vendorLandmarkInput}
                   onChange={(e) => setVendorLandmarkInput(e.target.value)}
-                  className="w-full p-3 bg-[#F5F5F5] rounded-xl outline-none"
+                  className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
                 />
                 <button
                   onClick={() => handleVendorImHereBroadcast(managingVendor)}
                   disabled={isBroadcastingGps}
-                  className="w-full bg-black text-white font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2"
+                  className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform flex items-center justify-center gap-2"
                 >
                   <Radio className="w-4 h-4" />
-                  <span>{isBroadcastingGps ? 'Updating GPS...' : "I'm Here — Pin Live GPS"}</span>
+                  <span>{isBroadcastingGps ? 'Updating GPS...' : "I'm Here — Update Cart Spot"}</span>
                 </button>
               </div>
 
@@ -1846,7 +1904,6 @@ export default function App() {
               </button>
               <div className="absolute bottom-4 left-5 right-5 text-white">
                 <div className="flex items-center gap-2 text-xs font-medium text-white/80 mb-1">
-                  <DietaryDot mode={selectedVendor.isVeg ? 'veg' : 'nonveg'} />
                   <span>{selectedVendor.isOnline !== false ? 'Open now' : 'Offline'}</span>
                   <span>•</span>
                   <span>{selectedVendor.rating} ★</span>
@@ -1858,47 +1915,81 @@ export default function App() {
             <div className="px-5 py-3.5 border-b border-neutral-200 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
               <button
                 onClick={() => handleGetDirections(selectedVendor)}
-                className="bg-black text-white font-semibold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 shrink-0"
+                className="bg-black text-white font-semibold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 shrink-0 khaozi-capsule-shadow active:scale-95 transition-transform"
               >
-                <Navigation className="w-3.5 h-3.5" />
-                <span>{t('directions')}</span>
+                <MapPin className="w-3.5 h-3.5" />
+                <span>Location</span>
               </button>
+              {selectedVendor.phone && selectedVendor.phone !== '9000000000' && (
+                <>
+                  <a
+                    href={`tel:+91${selectedVendor.phone.replace(/\D/g, '')}`}
+                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 shrink-0 khaozi-capsule-shadow active:scale-95 transition-all"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>Call</span>
+                  </a>
+                  <a
+                    href={`https://wa.me/91${selectedVendor.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
+                      `Hi ${selectedVendor.name}, I saw your cart on KHAOZI!`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-white border border-neutral-200 hover:border-black text-black font-semibold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 shrink-0 khaozi-capsule-shadow active:scale-95 transition-all"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                </>
+              )}
               <button
                 onClick={(e) => toggleFollowVendor(selectedVendor.id, e)}
-                className="bg-[#F6F6F6] hover:bg-neutral-200 text-black font-semibold px-4 py-2 rounded-full text-xs shrink-0"
+                className="bg-[#F6F6F6] hover:bg-neutral-200 text-black font-semibold px-4 py-2 rounded-full text-xs shrink-0 transition-colors"
               >
                 {followedVendorIds.includes(selectedVendor.id) ? 'Saved' : 'Save'}
               </button>
               <button
                 onClick={(e) => handleShareStall(selectedVendor, e)}
-                className="bg-[#F6F6F6] hover:bg-neutral-200 text-black font-semibold px-4 py-2 rounded-full text-xs shrink-0"
+                className="bg-[#F6F6F6] hover:bg-neutral-200 text-black font-semibold px-4 py-2 rounded-full text-xs shrink-0 transition-colors"
               >
                 Share
               </button>
               <button
                 onClick={() => setReportModalVendor(selectedVendor)}
-                className="bg-[#F6F6F6] hover:bg-neutral-200 text-black font-semibold px-4 py-2 rounded-full text-xs shrink-0"
+                className="bg-[#F6F6F6] hover:bg-neutral-200 text-black font-semibold px-4 py-2 rounded-full text-xs shrink-0 transition-colors"
               >
                 Report
               </button>
             </div>
 
-            <div className="flex border-b border-neutral-200 px-5 shrink-0 text-xs font-semibold">
-              {[
-                { id: 'overview', label: 'Overview' },
-                { id: 'menu', label: `Menu (${(selectedVendor.menu || []).length})` },
-                { id: 'reviews', label: `Reviews (${(selectedVendor.reviews || []).length})` }
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveSheetTab(tab.id)}
-                  className={`flex-1 py-3 border-b-2 transition-colors ${
-                    activeSheetTab === tab.id ? 'border-black text-black' : 'border-transparent text-neutral-500'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            {/* DRIBBBLE-STYLE SLIDING CAPSULE TABS IN SHEET */}
+            <div className="px-5 py-2.5 border-b border-neutral-200 shrink-0">
+              <div className="relative grid grid-cols-3 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow text-xs font-semibold">
+                <div
+                  className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
+                  style={{
+                    width: 'calc((100% - 8px) / 3)',
+                    transform: `translateX(${
+                      activeSheetTab === 'menu' ? 100 : activeSheetTab === 'reviews' ? 200 : 0
+                    }%)`
+                  }}
+                />
+                {[
+                  { id: 'overview', label: 'Overview' },
+                  { id: 'menu', label: `Menu (${(selectedVendor.menu || []).length})` },
+                  { id: 'reviews', label: `Reviews (${(selectedVendor.reviews || []).length})` }
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveSheetTab(tab.id)}
+                    className={`relative z-10 py-1.5 rounded-full transition-colors duration-300 ${
+                      activeSheetTab === tab.id ? 'text-white' : 'text-neutral-400 hover:text-neutral-800'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs flex-1">
@@ -2024,12 +2115,20 @@ export default function App() {
                 onChange={(e) => setSuggestForm({ ...suggestForm, landmark: e.target.value })}
                 className="w-full p-3 bg-[#F6F6F6] rounded-lg outline-none"
               />
-              <div className="flex gap-2">
+              {/* Dribbble-style Dual Sliding Pill for Veg / Non-Veg */}
+              <div className="relative grid grid-cols-2 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow">
+                <div
+                  className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
+                  style={{
+                    width: 'calc(50% - 4px)',
+                    transform: !suggestForm.isVeg ? 'translateX(100%)' : 'translateX(0%)'
+                  }}
+                />
                 <button
                   type="button"
                   onClick={() => setSuggestForm({ ...suggestForm, isVeg: true })}
-                  className={`flex-1 py-2.5 rounded-lg font-semibold ${
-                    suggestForm.isVeg ? 'bg-black text-white' : 'bg-[#F6F6F6] text-black'
+                  className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
+                    suggestForm.isVeg ? 'text-white' : 'text-neutral-400'
                   }`}
                 >
                   Pure Veg
@@ -2037,14 +2136,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setSuggestForm({ ...suggestForm, isVeg: false })}
-                  className={`flex-1 py-2.5 rounded-lg font-semibold ${
-                    !suggestForm.isVeg ? 'bg-black text-white' : 'bg-[#F6F6F6] text-black'
+                  className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
+                    !suggestForm.isVeg ? 'text-white' : 'text-neutral-400'
                   }`}
                 >
                   Non-Veg
                 </button>
               </div>
-              <button type="submit" className="w-full bg-black text-white font-semibold py-3 rounded-lg">
+              <button type="submit" className="w-full bg-black text-white font-semibold py-3 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform">
                 Pin on map
               </button>
             </form>
@@ -2058,200 +2157,293 @@ export default function App() {
           <div className="bg-white w-full max-w-md rounded-2xl p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="text-xl font-bold tracking-tight">
-                {roleModalView === 'choose'
-                  ? 'Continue to KHAOZI'
+                {session
+                  ? session.contact
+                  : roleModalView === 'choose'
+                  ? 'Account'
                   : roleModalView === 'customer_login'
-                  ? 'Sign in as customer'
+                  ? 'Sign in'
                   : roleModalView === 'vendor_login'
                   ? 'Vendor sign in'
-                  : 'Register your cart'}
+                  : 'Register cart'}
               </h3>
               <button onClick={() => setShowRoleModal(false)}>
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            {roleModalView === 'choose' && (
-              <div className="space-y-3">
-                <button
-                  onClick={() => setRoleModalView('customer_login')}
-                  className="w-full p-4 rounded-xl bg-[#F6F6F6] hover:bg-neutral-200 text-left flex items-center justify-between transition-colors"
-                >
-                  <div>
-                    <p className="font-bold text-sm">Customer account</p>
-                    <p className="text-xs text-neutral-600 mt-0.5">Save carts and get live directions</p>
+            {session ? (
+              <div className="space-y-4 text-xs">
+                <div className="p-4 rounded-2xl bg-[#F6F6F6] space-y-1">
+                  <p className="font-bold text-sm text-black">{session.contact}</p>
+                  <p className="text-neutral-500 capitalize">
+                    Signed in as {session.role === 'vendor' ? 'Shopkeeper' : 'Customer'}
+                  </p>
+                </div>
+
+                {/* Dribbble Sliding Capsule Role Switcher (Requires Logout first) */}
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold text-neutral-500">Switch account role</p>
+                  <div className="relative grid grid-cols-2 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow">
+                    <div
+                      className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
+                      style={{
+                        width: 'calc(50% - 4px)',
+                        transform: session.role === 'vendor' ? 'translateX(100%)' : 'translateX(0%)'
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (session.role !== 'customer') setSwitchRoleLogoutWarning(true);
+                      }}
+                      className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
+                        session.role === 'customer' ? 'text-white' : 'text-neutral-400 hover:text-black'
+                      }`}
+                    >
+                      As a Customer
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (session.role !== 'vendor') setSwitchRoleLogoutWarning(true);
+                      }}
+                      className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
+                        session.role === 'vendor' ? 'text-white' : 'text-neutral-400 hover:text-black'
+                      }`}
+                    >
+                      As a Shopkeeper
+                    </button>
                   </div>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
+
+                  {switchRoleLogoutWarning && (
+                    <div className="p-3.5 rounded-2xl bg-[#F6F6F6] border border-neutral-200 text-neutral-800 space-y-1">
+                      <p className="font-bold text-black">Logout required</p>
+                      <p className="text-neutral-600">
+                        You are currently logged in as {session.role === 'vendor' ? 'a Shopkeeper' : 'a Customer'}. Please log out first to switch to {session.role === 'vendor' ? 'a Customer' : 'a Shopkeeper'} account.
+                      </p>
+                    </div>
+                  )}
+                </div>
 
                 <button
-                  onClick={() => setRoleModalView('vendor_register')}
-                  className="w-full p-4 rounded-xl bg-black text-white hover:bg-neutral-800 text-left flex items-center justify-between transition-colors"
+                  onClick={() => {
+                    setSwitchRoleLogoutWarning(false);
+                    handleLogout();
+                    setRoleModalView(session.role === 'vendor' ? 'customer_login' : 'vendor_login');
+                    setShowRoleModal(true);
+                  }}
+                  className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
                 >
-                  <div>
-                    <p className="font-bold text-sm">Register a street cart</p>
-                    <p className="text-xs text-white/70 mt-0.5">
-                      {foundingSlotsRemaining > 0
-                        ? `Free for 3 months (${foundingSlotsRemaining} founding spots left)`
-                        : '₹399/month vendor dashboard'}
-                    </p>
-                  </div>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  onClick={() => setRoleModalView('vendor_login')}
-                  className="w-full py-2.5 text-xs font-semibold text-neutral-600 hover:text-black"
-                >
-                  Already registered? Sign in to vendor dashboard →
+                  Log out
                 </button>
               </div>
-            )}
-
-            {roleModalView === 'customer_login' && (
-              <form onSubmit={handleCustomerLogin} className="space-y-3 text-xs">
-                <input
-                  type="text"
-                  required
-                  placeholder="Full name"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  className="w-full p-3.5 bg-[#F6F6F6] rounded-lg font-medium outline-none"
-                />
-                <div className="flex gap-2">
-                  <input
-                    type="tel"
-                    required
-                    maxLength={10}
-                    placeholder="Mobile number"
-                    value={customerPhone}
-                    onChange={(e) => setCustomerPhone(e.target.value)}
-                    className="flex-1 p-3.5 bg-[#F6F6F6] rounded-lg font-medium outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={triggerCustomerOtp}
-                    className="bg-black text-white font-semibold px-4 rounded-lg"
-                  >
-                    {otpSentCode ? 'Resend' : 'Get OTP'}
-                  </button>
-                </div>
-                {otpSentCode && (
-                  <input
-                    type="text"
-                    maxLength={4}
-                    required
-                    placeholder={`Enter OTP (${otpSentCode})`}
-                    value={otpInput}
-                    onChange={(e) => setOtpInput(e.target.value)}
-                    className="w-full p-3.5 bg-[#F6F6F6] border border-black rounded-lg font-bold tracking-widest text-center outline-none"
-                  />
+            ) : (
+              <div className="space-y-4">
+                {/* Login Forms */}
+                {roleModalView === 'customer_login' ? (
+                  <form onSubmit={handleCustomerLogin} className="space-y-3 text-xs">
+                    <input
+                      type="text"
+                      required
+                      placeholder="Your name"
+                      value={customerName}
+                      onChange={(e) => setCustomerName(e.target.value)}
+                      className="w-full p-3.5 bg-[#F6F6F6] rounded-xl font-medium outline-none"
+                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="tel"
+                        required
+                        maxLength={10}
+                        placeholder="10-digit mobile number"
+                        value={customerPhone}
+                        onChange={(e) => setCustomerPhone(e.target.value)}
+                        className="flex-1 p-3.5 bg-[#F6F6F6] rounded-xl font-medium outline-none"
+                      />
+                      <button
+                        type="button"
+                        onClick={triggerCustomerOtp}
+                        className="bg-black text-white font-semibold px-4 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                      >
+                        Get OTP
+                      </button>
+                    </div>
+                    {otpSentCode && (
+                      <input
+                        type="text"
+                        maxLength={4}
+                        required
+                        placeholder={`OTP (${otpSentCode})`}
+                        value={otpInput}
+                        onChange={(e) => setOtpInput(e.target.value)}
+                        className="w-full p-3.5 bg-[#F6F6F6] border border-black rounded-xl font-bold tracking-widest text-center outline-none"
+                      />
+                    )}
+                    <button
+                      type="submit"
+                      className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                    >
+                      Login as Customer
+                    </button>
+                  </form>
+                ) : (
+                  <div className="space-y-3 text-xs">
+                    {vendorSubMode === 'login' ? (
+                      <form onSubmit={handleVendorPhoneLogin} className="space-y-3">
+                        <div className="flex gap-2">
+                          <input
+                            type="tel"
+                            required
+                            maxLength={10}
+                            placeholder="Shopkeeper mobile (demo: 9876543210)"
+                            value={vendorLoginPhone}
+                            onChange={(e) => setVendorLoginPhone(e.target.value)}
+                            className="flex-1 p-3.5 bg-[#F6F6F6] rounded-xl font-medium outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleSendVendorLoginOtp}
+                            className="bg-black text-white font-semibold px-4 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                          >
+                            Get OTP
+                          </button>
+                        </div>
+                        {vendorLoginOtpSent && (
+                          <input
+                            type="text"
+                            maxLength={4}
+                            required
+                            placeholder={`OTP (${vendorLoginOtpSent})`}
+                            value={vendorLoginOtpInput}
+                            onChange={(e) => setVendorLoginOtpInput(e.target.value)}
+                            className="w-full p-3.5 bg-[#F6F6F6] border border-black rounded-xl font-bold tracking-widest text-center outline-none"
+                          />
+                        )}
+                        <button
+                          type="submit"
+                          className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                        >
+                          Login as Shopkeeper
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setVendorSubMode('register')}
+                          className="w-full py-1.5 text-center font-semibold text-neutral-500 hover:text-black"
+                        >
+                          New cart? Register your stall →
+                        </button>
+                      </form>
+                    ) : (
+                      <form onSubmit={handleRegisterStall} className="space-y-2.5">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Stall name"
+                          value={regForm.name}
+                          onChange={(e) => setRegForm({ ...regForm, name: e.target.value })}
+                          className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
+                        />
+                        <div className="grid grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            required
+                            placeholder="Owner name"
+                            value={regForm.ownerName}
+                            onChange={(e) => setRegForm({ ...regForm, ownerName: e.target.value })}
+                            className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
+                          />
+                          <input
+                            type="tel"
+                            required
+                            maxLength={10}
+                            placeholder="Mobile number"
+                            value={regForm.phone}
+                            onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
+                            className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
+                          />
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={handleSendRegisterOtp}
+                            className="bg-black text-white font-semibold px-4 py-2 rounded-full khaozi-capsule-shadow"
+                          >
+                            {regOtpSent ? 'Resend OTP' : 'Send OTP'}
+                          </button>
+                          {regOtpSent && <span className="font-mono font-bold">OTP: {regOtpSent}</span>}
+                        </div>
+                        {regOtpSent && (
+                          <input
+                            type="text"
+                            maxLength={4}
+                            required
+                            placeholder="Enter 4-digit OTP"
+                            value={regOtpInput}
+                            onChange={(e) => setRegOtpInput(e.target.value)}
+                            className="w-full p-3 bg-[#F6F6F6] border border-black rounded-xl font-bold tracking-widest outline-none"
+                          />
+                        )}
+                        <input
+                          type="text"
+                          required
+                          placeholder="Chowk / Metro gate landmark"
+                          value={regForm.landmark}
+                          onChange={(e) => setRegForm({ ...regForm, landmark: e.target.value })}
+                          className="w-full p-3 bg-[#F6F6F6] rounded-xl outline-none"
+                        />
+                        <button
+                          type="submit"
+                          className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                        >
+                          Register & Open Shopkeeper Dashboard
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setVendorSubMode('login')}
+                          className="w-full py-1 text-center font-semibold text-neutral-500 hover:text-black"
+                        >
+                          ← Back to Shopkeeper login
+                        </button>
+                      </form>
+                    )}
+                  </div>
                 )}
-                <button type="submit" className="w-full bg-black text-white font-semibold py-3.5 rounded-lg">
-                  Continue
-                </button>
-              </form>
-            )}
 
-            {roleModalView === 'vendor_login' && (
-              <form onSubmit={handleVendorPhoneLogin} className="space-y-3 text-xs">
-                <div className="flex gap-2">
-                  <input
-                    type="tel"
-                    required
-                    maxLength={10}
-                    placeholder="Registered mobile (demo: 9876543210)"
-                    value={vendorLoginPhone}
-                    onChange={(e) => setVendorLoginPhone(e.target.value)}
-                    className="flex-1 p-3.5 bg-[#F6F6F6] rounded-lg font-medium outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSendVendorLoginOtp}
-                    className="bg-black text-white font-semibold px-4 rounded-lg"
-                  >
-                    Get OTP
-                  </button>
+                {/* Dribbble Sliding Capsule Below Login: As a Customer | As a Shopkeeper */}
+                <div className="pt-2 border-t border-neutral-100">
+                  <div className="relative grid grid-cols-2 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow text-xs">
+                    <div
+                      className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
+                      style={{
+                        width: 'calc(50% - 4px)',
+                        transform: roleModalView !== 'customer_login' ? 'translateX(100%)' : 'translateX(0%)'
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setRoleModalView('customer_login')}
+                      className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
+                        roleModalView === 'customer_login' ? 'text-white' : 'text-neutral-400 hover:text-black'
+                      }`}
+                    >
+                      As a Customer
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVendorSubMode('login');
+                        setRoleModalView('vendor_login');
+                      }}
+                      className={`relative z-10 py-2 rounded-full font-semibold transition-colors duration-300 ${
+                        roleModalView !== 'customer_login' ? 'text-white' : 'text-neutral-400 hover:text-black'
+                      }`}
+                    >
+                      As a Shopkeeper
+                    </button>
+                  </div>
                 </div>
-                {vendorLoginOtpSent && (
-                  <input
-                    type="text"
-                    maxLength={4}
-                    required
-                    placeholder={`OTP (${vendorLoginOtpSent})`}
-                    value={vendorLoginOtpInput}
-                    onChange={(e) => setVendorLoginOtpInput(e.target.value)}
-                    className="w-full p-3.5 bg-[#F6F6F6] border border-black rounded-lg font-bold tracking-widest text-center outline-none"
-                  />
-                )}
-                <button type="submit" className="w-full bg-black text-white font-semibold py-3.5 rounded-lg">
-                  Open dashboard
-                </button>
-              </form>
-            )}
-
-            {roleModalView === 'vendor_register' && (
-              <form onSubmit={handleRegisterStall} className="space-y-2.5 text-xs">
-                <input
-                  type="text"
-                  required
-                  placeholder="Stall name"
-                  value={regForm.name}
-                  onChange={(e) => setRegForm({ ...regForm, name: e.target.value })}
-                  className="w-full p-3 bg-[#F6F6F6] rounded-lg outline-none"
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    required
-                    placeholder="Owner name"
-                    value={regForm.ownerName}
-                    onChange={(e) => setRegForm({ ...regForm, ownerName: e.target.value })}
-                    className="w-full p-3 bg-[#F6F6F6] rounded-lg outline-none"
-                  />
-                  <input
-                    type="tel"
-                    required
-                    maxLength={10}
-                    placeholder="Mobile number"
-                    value={regForm.phone}
-                    onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
-                    className="w-full p-3 bg-[#F6F6F6] rounded-lg outline-none"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={handleSendRegisterOtp}
-                    className="bg-black text-white font-semibold px-4 py-2 rounded-lg"
-                  >
-                    {regOtpSent ? 'Resend OTP' : 'Send OTP'}
-                  </button>
-                  {regOtpSent && <span className="font-mono font-bold">OTP: {regOtpSent}</span>}
-                </div>
-                {regOtpSent && (
-                  <input
-                    type="text"
-                    maxLength={4}
-                    required
-                    placeholder="Enter 4-digit OTP"
-                    value={regOtpInput}
-                    onChange={(e) => setRegOtpInput(e.target.value)}
-                    className="w-full p-3 bg-[#F6F6F6] border border-black rounded-lg font-bold tracking-widest outline-none"
-                  />
-                )}
-                <input
-                  type="text"
-                  required
-                  placeholder="Chowk / Metro gate landmark"
-                  value={regForm.landmark}
-                  onChange={(e) => setRegForm({ ...regForm, landmark: e.target.value })}
-                  className="w-full p-3 bg-[#F6F6F6] rounded-lg outline-none"
-                />
-                <button type="submit" className="w-full bg-black text-white font-semibold py-3.5 rounded-lg">
-                  Complete registration
-                </button>
-              </form>
+              </div>
             )}
           </div>
         </div>
