@@ -308,7 +308,9 @@ export default function App() {
   const tileLayerRef = useRef(null);
   const markersLayerRef = useRef(null);
   const userMarkerRef = useRef(null);
+  const routePolylineRef = useRef(null);
   const [mapReady, setMapReady] = useState(false);
+  const [activeRouteVendorId, setActiveRouteVendorId] = useState(null);
 
   // Modals
   const [selectedVendorId, setSelectedVendorId] = useState(null);
@@ -785,10 +787,43 @@ export default function App() {
         leafletMapRef.current = null;
         tileLayerRef.current = null;
         userMarkerRef.current = null;
+        routePolylineRef.current = null;
         markerInstancesRef.current = {};
       }
     };
   }, [activeTab]);
+
+  // Draw In-App Live Route Line on KHAOZI Map (No Google Maps Redirect)
+  useEffect(() => {
+    if (!mapReady || !window.L || activeTab !== 'map' || !leafletMapRef.current) return;
+    const L = window.L;
+    const map = leafletMapRef.current;
+
+    if (routePolylineRef.current) {
+      map.removeLayer(routePolylineRef.current);
+      routePolylineRef.current = null;
+    }
+
+    if (!activeRouteVendorId) return;
+    const targetVendor = vendors.find((v) => v.id === activeRouteVendorId);
+    if (!targetVendor) return;
+
+    const latlngs = [
+      [userLocation.lat, userLocation.lng],
+      [targetVendor.lat, targetVendor.lng]
+    ];
+
+    const polyline = L.polyline(latlngs, {
+      color: '#000000',
+      weight: 4.5,
+      opacity: 0.9,
+      dashArray: '8, 8',
+      lineCap: 'round'
+    }).addTo(map);
+
+    routePolylineRef.current = polyline;
+    map.fitBounds(polyline.getBounds(), { padding: [70, 70], maxZoom: 16 });
+  }, [mapReady, activeTab, activeRouteVendorId, userLocation, vendors]);
 
   // Continuous GPS watch for moving street carts
   useEffect(() => {
@@ -897,12 +932,10 @@ export default function App() {
       if (pendingDirectionVendor) {
         const target = pendingDirectionVendor;
         setPendingDirectionVendor(null);
+        setSelectedVendorId(null);
+        setActiveRouteVendorId(target.id);
+        setActiveTab('map');
         setActiveVisitTracking({ vendorId: target.id, startedAt: Date.now() });
-        window.open(
-          `https://www.google.com/maps/dir/?api=1&destination=${target.lat},${target.lng}`,
-          '_blank',
-          'noopener,noreferrer'
-        );
       }
     };
     triggerDeviceLocationAccess(openPending);
@@ -1034,13 +1067,11 @@ export default function App() {
       return;
     }
     updateVendorInDB(vendor.id, { directionRequests: (vendor.directionRequests || 0) + 1 });
+    setSelectedVendorId(null);
+    setActiveRouteVendorId(vendor.id);
+    setActiveTab('map');
     setActiveVisitTracking({ vendorId: vendor.id, startedAt: Date.now() });
-    showToast('Directions opened • Rating reminder set for 2m after visit');
-    window.open(
-      `https://www.google.com/maps/dir/?api=1&destination=${vendor.lat},${vendor.lng}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
+    showToast(`Live route to ${vendor.name} started on KHAOZI Map`);
   };
 
   const handleShareStall = (vendor, e) => {
@@ -1788,6 +1819,45 @@ export default function App() {
       {activeTab === 'map' && (
         <div className="relative flex-1 min-h-0 w-full overflow-hidden overscroll-none bg-neutral-100">
           <div ref={mapContainerRef} className="w-full h-full z-0" />
+
+          {/* In-App Live Route Navigation Bar */}
+          {activeRouteVendorId && (() => {
+            const routeVendor = vendors.find((v) => v.id === activeRouteVendorId);
+            if (!routeVendor) return null;
+            const distKm = calculateDistanceKm(
+              userLocation.lat,
+              userLocation.lng,
+              routeVendor.lat,
+              routeVendor.lng
+            );
+            const walkMins = Math.max(2, Math.round(distKm * 12));
+            return (
+              <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 w-[92vw] max-w-md bg-black text-white rounded-full p-2 pl-4 shadow-2xl border border-white/15 flex items-center justify-between gap-2.5 khaozi-stack-expand">
+                <div
+                  onClick={() => {
+                    setSelectedVendorId(routeVendor.id);
+                    setActiveSheetTab('overview');
+                  }}
+                  className="min-w-0 flex-1 cursor-pointer"
+                >
+                  <p className="text-xs font-extrabold truncate">{routeVendor.name}</p>
+                  <p className="text-[11px] text-white/75 truncate">
+                    {distKm.toFixed(1)} km • ~{walkMins} min away • {routeVendor.landmark}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveRouteVendorId(null);
+                    showToast('Route ended');
+                  }}
+                  className="bg-white text-black hover:bg-neutral-200 text-[11px] font-extrabold px-3.5 py-2 rounded-full shrink-0 active:scale-95 transition-transform"
+                >
+                  End Route
+                </button>
+              </div>
+            );
+          })()}
 
           {/* Bottom-Right Single GPS Button */}
           <div className="absolute bottom-6 right-5 z-20">
@@ -2955,28 +3025,15 @@ export default function App() {
                 </form>
               )}
 
-              {/* Bottom Two Pure Monochrome Capsule Buttons */}
-              <div className="grid grid-cols-2 gap-2.5 pt-1">
+              {/* Bottom Single Pure Monochrome Capsule Button */}
+              <div className="pt-1">
                 <button
                   type="button"
                   onClick={() => setShowWriteReviewForm((prev) => !prev)}
-                  className="bg-[#F6F6F6] hover:bg-neutral-200/80 text-black font-semibold py-3 rounded-2xl flex items-center justify-center gap-2 transition-colors active:scale-95"
+                  className="w-full bg-black hover:bg-neutral-800 text-white font-semibold py-3.5 rounded-full flex items-center justify-center gap-2 khaozi-capsule-shadow transition-all active:scale-95"
                 >
-                  <MessageCircle className="w-4 h-4 text-black" />
+                  <MessageCircle className="w-4 h-4 text-white" />
                   <span>Write a Review</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    const target = ratingModalVendor;
-                    setRatingModalVendorId(null);
-                    setReportModalVendor(target);
-                  }}
-                  className="bg-[#F6F6F6] hover:bg-neutral-200/80 text-black font-semibold py-3 rounded-2xl flex items-center justify-center gap-2 transition-colors active:scale-95"
-                >
-                  <HelpCircle className="w-4 h-4 text-black" />
-                  <span>Stall Support</span>
                 </button>
               </div>
             </div>
