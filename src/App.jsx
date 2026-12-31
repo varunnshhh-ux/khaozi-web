@@ -2,7 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   MapPin, Search,
   X, Crosshair, Trash2, Phone, MessageCircle,
-  QrCode, User, ArrowRight, Menu, SlidersHorizontal, HelpCircle, Settings, Bell
+  QrCode, User, ArrowRight, Menu, SlidersHorizontal, HelpCircle, Settings, Bell,
+  ChevronRight
 } from 'lucide-react';
 
 // ============================================================================
@@ -249,6 +250,7 @@ export default function App() {
   // Search Icon Drawer & Filters
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchInputRef = useRef(null);
+  const searchWrapperRef = useRef(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [olaSuggestions, setOlaSuggestions] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -256,14 +258,26 @@ export default function App() {
   const [isFilterMenuOpen, setIsFilterMenuOpen] = useState(false);
   const [activeSheetTab, setActiveSheetTab] = useState('overview');
 
-  // Three-Lines Drawer State (Account, Settings, Help)
+  // Three-Lines Drawer State (Profile, Settings)
   const [isSideDrawerOpen, setIsSideDrawerOpen] = useState(false);
-  const [drawerSection, setDrawerSection] = useState('account');
+  const [drawerSection, setDrawerSection] = useState('profile');
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    photoUrl: ''
+  });
   const [autoLocateOnOpen, setAutoLocateOnOpen] = useState(true);
+  const [appLanguage, setAppLanguage] = useState('English');
+  const [appTheme, setAppTheme] = useState('Light');
+  const [activeLegalDoc, setActiveLegalDoc] = useState(null);
 
   // Bell Notification Popover & Animated Ring State
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [bellRingKey, setBellRingKey] = useState(1);
+  const [activeVisitTracking, setActiveVisitTracking] = useState(null);
+  const [ratingPromptBanner, setRatingPromptBanner] = useState(null);
   const [notifications, setNotifications] = useState([
     {
       id: 'n_1',
@@ -298,6 +312,12 @@ export default function App() {
 
   // Modals
   const [selectedVendorId, setSelectedVendorId] = useState(null);
+  const [ratingModalVendorId, setRatingModalVendorId] = useState(null);
+  const [showAllReviewsList, setShowAllReviewsList] = useState(false);
+  const [popupReviewRating, setPopupReviewRating] = useState(0);
+  const [popupReviewTitle, setPopupReviewTitle] = useState('');
+  const [popupReviewComment, setPopupReviewComment] = useState('');
+  const [showWriteReviewForm, setShowWriteReviewForm] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(() => !safeStorage.get(SESSION_KEY, null));
   const [roleModalView, setRoleModalView] = useState('customer_login');
   const [vendorSubMode, setVendorSubMode] = useState('login');
@@ -325,12 +345,9 @@ export default function App() {
   const [regOtpSent, setRegOtpSent] = useState('');
   const [regOtpInput, setRegOtpInput] = useState('');
 
-  // Reviews, 5-Star Rating Popup & Report
+  // Reviews & Report
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
-  const [ratingModalVendorId, setRatingModalVendorId] = useState(null);
-  const [popupStarRating, setPopupStarRating] = useState(5);
-  const [popupCommentInput, setPopupCommentInput] = useState('');
   const [pendingDirectionVendor, setPendingDirectionVendor] = useState(null);
   const [reportModalVendor, setReportModalVendor] = useState(null);
   const [reportReason, setReportReason] = useState('Wrong / Old Location');
@@ -383,6 +400,39 @@ export default function App() {
     setToastMessage({ text, type });
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  const triggerPostVisitRatingNotification = (vendor) => {
+    if (!vendor) return;
+    const notifId = `rate_notif_${Date.now()}`;
+    setNotifications((prev) => [
+      {
+        id: notifId,
+        title: `How was ${vendor.name}?`,
+        subtitle: 'Tap to give a 5-star rating & quick comment ★',
+        time: 'Just now',
+        unread: true,
+        vendorId: vendor.id,
+        actionType: 'rate'
+      },
+      ...prev
+    ]);
+    setBellRingKey((k) => k + 1);
+    setRatingPromptBanner(vendor);
+    setActiveVisitTracking(null);
+  };
+
+  // Trigger post-visit rating notification 2.5 mins after reaching/heading to a stall
+  useEffect(() => {
+    if (!activeVisitTracking?.vendorId) return;
+    const targetVendor = vendors.find((v) => v.id === activeVisitTracking.vendorId);
+    if (!targetVendor) return;
+
+    const timer = setTimeout(() => {
+      triggerPostVisitRatingNotification(targetVendor);
+    }, 150000); // 2.5 minutes (150,000 ms)
+
+    return () => clearTimeout(timer);
+  }, [activeVisitTracking, vendors]);
 
   // Auto-request User Location immediately on App Open
   useEffect(() => {
@@ -453,6 +503,19 @@ export default function App() {
     const timer = setInterval(() => setNowMs(Date.now()), 15000);
     return () => clearInterval(timer);
   }, []);
+
+  // Close search capsule when clicking or tapping anywhere outside
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const handleOutsideClick = (event) => {
+      if (searchWrapperRef.current && !searchWrapperRef.current.contains(event.target)) {
+        setIsSearchOpen(false);
+        searchInputRef.current?.blur();
+      }
+    };
+    document.addEventListener('pointerdown', handleOutsideClick);
+    return () => document.removeEventListener('pointerdown', handleOutsideClick);
+  }, [isSearchOpen]);
 
   // Multi-tab sync
   useEffect(() => {
@@ -820,6 +883,8 @@ export default function App() {
       contact: customerName.trim(),
       fullName: customerName.trim(),
       phone: cleanPhone,
+      email: '',
+      photoUrl: '',
       area: 'Jaipur'
     };
     updateSession(newSession);
@@ -832,6 +897,7 @@ export default function App() {
       if (pendingDirectionVendor) {
         const target = pendingDirectionVendor;
         setPendingDirectionVendor(null);
+        setActiveVisitTracking({ vendorId: target.id, startedAt: Date.now() });
         window.open(
           `https://www.google.com/maps/dir/?api=1&destination=${target.lat},${target.lng}`,
           '_blank',
@@ -870,7 +936,10 @@ export default function App() {
     updateSession({
       role: 'vendor',
       contact: found.ownerName,
+      fullName: found.ownerName,
       phone: cleaned,
+      email: '',
+      photoUrl: found.photoUrl || '',
       vendorId: found.id,
       stallName: found.name
     });
@@ -936,7 +1005,10 @@ export default function App() {
     updateSession({
       role: 'vendor',
       contact: newStall.ownerName,
+      fullName: newStall.ownerName,
       phone: cleanPhone,
+      email: '',
+      photoUrl: newStall.photoUrl || '',
       vendorId: newStallId,
       stallName: newStall.name
     });
@@ -962,6 +1034,8 @@ export default function App() {
       return;
     }
     updateVendorInDB(vendor.id, { directionRequests: (vendor.directionRequests || 0) + 1 });
+    setActiveVisitTracking({ vendorId: vendor.id, startedAt: Date.now() });
+    showToast('Directions opened • Rating reminder set for 2m after visit');
     window.open(
       `https://www.google.com/maps/dir/?api=1&destination=${vendor.lat},${vendor.lng}`,
       '_blank',
@@ -1009,38 +1083,28 @@ export default function App() {
     showToast('Review posted');
   };
 
-  const handleOpenRatingModal = (vendorId, e) => {
-    if (e) e.stopPropagation();
-    setRatingModalVendorId(vendorId);
-    setPopupStarRating(5);
-    setPopupCommentInput('');
-  };
-
-  const handleSubmitPopupReview = (e) => {
+  const handleAddPopupReview = (e) => {
     e.preventDefault();
-    if (!ratingModalVendor) return;
-    if (!popupCommentInput.trim()) {
-      showToast('Please write a short comment first', 'error');
-      return;
-    }
+    if (!ratingModalVendor || !popupReviewComment.trim()) return;
+    const chosenStars = popupReviewRating > 0 ? popupReviewRating : 5;
     const newReview = {
       id: `rev_${Date.now()}`,
       userName: session?.fullName || session?.contact || 'Jaipur Foodie',
-      rating: Number(popupStarRating),
-      comment: popupCommentInput.trim(),
+      title: popupReviewTitle.trim() || 'Great street food!',
+      rating: Number(chosenStars),
+      comment: popupReviewComment.trim(),
       createdAt: 'Just now'
     };
     const existing = ratingModalVendor.reviews || [];
-    const totalCount = existing.length + 1;
-    const updatedRating = Number(
-      (((ratingModalVendor.rating * existing.length) + Number(popupStarRating)) / totalCount).toFixed(1)
-    );
-    updateVendorInDB(ratingModalVendor.id, {
-      rating: updatedRating,
-      reviews: [newReview, ...existing]
-    });
-    setPopupCommentInput('');
-    showToast('5-Star rating & comment posted');
+    const nextReviews = [newReview, ...existing];
+    const totalSum =
+      (ratingModalVendor.rating || 4.9) * Math.max(1, existing.length) + Number(chosenStars);
+    const nextAvg = Number((totalSum / (Math.max(1, existing.length) + 1)).toFixed(1));
+    updateVendorInDB(ratingModalVendor.id, { reviews: nextReviews, rating: nextAvg });
+    setPopupReviewTitle('');
+    setPopupReviewComment('');
+    setShowWriteReviewForm(false);
+    showToast('Rating & comment posted');
   };
 
   // Vendor Controls
@@ -1141,6 +1205,41 @@ export default function App() {
     showToast('Offer published');
   };
 
+  const handleProfilePhotoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        const nextPhoto = reader.result;
+        setProfileForm((prev) => ({ ...prev, photoUrl: nextPhoto }));
+        if (session) {
+          updateSession({ ...session, photoUrl: nextPhoto });
+          showToast('Profile photo updated');
+        }
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveProfileDetails = (e) => {
+    e.preventDefault();
+    const updatedName = profileForm.name.trim() || session?.contact || 'Jaipur Foodie';
+    const updatedPhone = profileForm.phone.replace(/\D/g, '') || session?.phone || '';
+    const updatedEmail = profileForm.email.trim();
+    const nextSession = {
+      ...(session || { role: 'customer' }),
+      contact: updatedName,
+      fullName: updatedName,
+      phone: updatedPhone,
+      email: updatedEmail,
+      photoUrl: profileForm.photoUrl || session?.photoUrl || ''
+    };
+    updateSession(nextSession);
+    setIsEditingProfile(false);
+    showToast('Profile saved');
+  };
+
   return (
     <div
       className={`${
@@ -1183,12 +1282,26 @@ export default function App() {
           70% { transform: scale(1.18); }
           100% { transform: scale(1); }
         }
+        @keyframes khaoziStackExpand {
+          0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes khaoziCropPillRise {
+          0% { opacity: 0; transform: translateY(-10px) scale(0.92); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
         .khaozi-bell-ring {
           transform-origin: 50% 15%;
           animation: khaoziBellSwing 0.75s cubic-bezier(0.32, 0.72, 0, 1);
         }
         .khaozi-badge-pop {
           animation: khaoziBadgePop 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .khaozi-stack-expand {
+          animation: khaoziStackExpand 0.42s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+        }
+        .khaozi-crop-pill-rise {
+          animation: khaoziCropPillRise 0.46s cubic-bezier(0.32, 0.72, 0, 1) forwards;
         }
       `}</style>
 
@@ -1205,6 +1318,52 @@ export default function App() {
         </div>
       )}
 
+      {/* POST-VISIT 2-MIN RATING NOTIFICATION CAPSULE */}
+      {ratingPromptBanner && !ratingModalVendor && (
+        <div className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-[65] w-[92vw] max-w-md bg-black text-white border border-white/15 rounded-full p-2 pl-3.5 shadow-2xl flex items-center justify-between gap-2.5 khaozi-stack-expand">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src={ratingPromptBanner.photoUrl}
+              alt={ratingPromptBanner.name}
+              className="w-9 h-9 rounded-full object-cover shrink-0 border border-white/20"
+            />
+            <div className="min-w-0">
+              <p className="text-xs font-extrabold truncate">
+                Enjoyed {ratingPromptBanner.name}?
+              </p>
+              <p className="text-[11px] text-white/70 truncate">
+                Tap to rate your experience ★
+              </p>
+            </div>
+          </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                const target = ratingPromptBanner;
+                setRatingPromptBanner(null);
+                setRatingModalVendorId(target.id);
+                setShowAllReviewsList(false);
+                setPopupReviewRating(0);
+                setShowWriteReviewForm(false);
+              }}
+              className="bg-white text-black hover:bg-neutral-200 text-[11px] font-extrabold px-3.5 py-2 rounded-full transition-transform active:scale-95"
+            >
+              Rate ★
+            </button>
+            <button
+              type="button"
+              onClick={() => setRatingPromptBanner(null)}
+              className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80"
+              aria-label="Dismiss"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* ==================================================================== */}
       {/* CRISP WHITE MINIMAL KHAOZI HEADER                                    */}
       {/* ==================================================================== */}
@@ -1215,7 +1374,7 @@ export default function App() {
             <div className="flex items-center gap-2.5">
               <button
                 onClick={() => {
-                  setDrawerSection('account');
+                  setDrawerSection('profile');
                   setIsNotifOpen(false);
                   setBellRingKey((k) => k + 1);
                   setIsSideDrawerOpen(true);
@@ -1263,8 +1422,8 @@ export default function App() {
             </nav>
           </div>
 
-          {/* RIGHT: CONTINUOUS DRIBBBLE SPRING-MORPHING SEARCH CAPSULE */}
-          <div className="relative flex items-center justify-end h-9 shrink-0">
+          {/* RIGHT: CONTINUOUS DRIBBBLE SPRING-MORPHING SEARCH CAPSULE (NO CROSS) */}
+          <div ref={searchWrapperRef} className="relative flex items-center justify-end h-9 shrink-0">
             <div
               onClick={() => {
                 if (!isSearchOpen) {
@@ -1300,22 +1459,6 @@ export default function App() {
                   isSearchOpen ? 'w-full opacity-100' : 'w-0 opacity-0 pointer-events-none'
                 }`}
               />
-
-              {isSearchOpen && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setSearchQuery('');
-                    setOlaSuggestions([]);
-                    setIsSearchOpen(false);
-                    searchInputRef.current?.blur();
-                  }}
-                  className="text-neutral-400 hover:text-black ml-1 shrink-0 transition-colors active:scale-90"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
 
               {!isSearchOpen && selectedCategory !== 'All' && (
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-black" />
@@ -1578,9 +1721,17 @@ export default function App() {
                         </div>
                         <button
                           type="button"
-                          onClick={(e) => handleOpenRatingModal(v.id, e)}
-                          title="View 5-Star Ratings & Comments"
-                          className="absolute top-3 right-3 bg-black text-white px-3 py-1 rounded-full text-[11px] font-semibold khaozi-capsule-shadow hover:scale-105 active:scale-95 transition-transform"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRatingModalVendorId(v.id);
+                            setShowAllReviewsList(false);
+                            setPopupReviewRating(0);
+                            setPopupReviewTitle('');
+                            setPopupReviewComment('');
+                            setShowWriteReviewForm(false);
+                          }}
+                          className="absolute top-3 right-3 bg-black hover:bg-neutral-800 text-white px-3 py-1 rounded-full text-[11px] font-semibold khaozi-capsule-shadow transition-transform active:scale-95"
+                          title="Tap to view ratings & comments"
                         >
                           {v.rating} ★
                         </button>
@@ -1652,7 +1803,7 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
-      {/* THREE-LINES SLIDE DRAWER (ACCOUNT, SETTINGS, HELP — SPRING PHYSICS)  */}
+      {/* THREE-LINES SLIDE DRAWER (PROFILE, SETTINGS — SPRING PHYSICS)        */}
       {/* ==================================================================== */}
       <div
         className={`fixed inset-0 z-50 transition-opacity duration-300 ${
@@ -1712,16 +1863,34 @@ export default function App() {
                 >
                   <div className="flex items-center justify-between px-1 pb-2.5 border-b border-neutral-100">
                     <span className="text-xs font-bold text-black">Notifications</span>
-                    {unreadNotifCount > 0 && (
-                      <button
-                        onClick={() =>
-                          setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
-                        }
-                        className="text-[11px] font-semibold text-neutral-400 hover:text-black transition-colors"
-                      >
-                        Mark all read
-                      </button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {activeVisitTracking && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const v = vendors.find((item) => item.id === activeVisitTracking.vendorId);
+                            if (v) {
+                              setIsNotifOpen(false);
+                              setIsSideDrawerOpen(false);
+                              triggerPostVisitRatingNotification(v);
+                            }
+                          }}
+                          className="text-[10px] font-bold bg-black text-white px-2.5 py-1 rounded-full"
+                        >
+                          Test 2m Rate
+                        </button>
+                      )}
+                      {unreadNotifCount > 0 && (
+                        <button
+                          onClick={() =>
+                            setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+                          }
+                          className="text-[11px] font-semibold text-neutral-400 hover:text-black transition-colors"
+                        >
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <div className="divide-y divide-neutral-100 max-h-60 overflow-y-auto">
@@ -1734,7 +1903,13 @@ export default function App() {
                           );
                           setIsNotifOpen(false);
                           setIsSideDrawerOpen(false);
-                          if (item.vendorId) {
+                          if (item.actionType === 'rate' && item.vendorId) {
+                            setRatingPromptBanner(null);
+                            setRatingModalVendorId(item.vendorId);
+                            setShowAllReviewsList(false);
+                            setPopupReviewRating(0);
+                            setShowWriteReviewForm(false);
+                          } else if (item.vendorId) {
                             setActiveTab('map');
                             setSelectedVendorId(item.vendorId);
                             setActiveSheetTab('overview');
@@ -1763,21 +1938,18 @@ export default function App() {
               </div>
             </div>
 
-            {/* Dribbble Vertical Spring-Sliding Capsule Menu: Account | Settings | Help */}
+            {/* Dribbble Vertical Spring-Sliding Capsule Menu: Profile | Settings */}
             <div className="relative flex flex-col bg-white border border-neutral-200/90 rounded-3xl p-1.5 khaozi-capsule-shadow text-xs font-semibold">
               <div
                 className="khaozi-spring-pill absolute left-1.5 right-1.5 top-1.5 rounded-full bg-black pointer-events-none"
                 style={{
-                  height: 'calc((100% - 12px) / 3)',
-                  transform: `translateY(${
-                    drawerSection === 'settings' ? 100 : drawerSection === 'help' ? 200 : 0
-                  }%)`
+                  height: 'calc((100% - 12px) / 2)',
+                  transform: `translateY(${drawerSection === 'settings' ? 100 : 0}%)`
                 }}
               />
               {[
-                { id: 'account', label: 'Account', icon: User },
-                { id: 'settings', label: 'Settings', icon: Settings },
-                { id: 'help', label: 'Help', icon: HelpCircle }
+                { id: 'profile', label: 'Profile', icon: User },
+                { id: 'settings', label: 'Settings', icon: Settings }
               ].map((tab) => {
                 const IconComp = tab.icon;
                 const isSelected = drawerSection === tab.id;
@@ -1797,32 +1969,167 @@ export default function App() {
             </div>
 
             {/* Drawer Tab Content */}
-            {drawerSection === 'account' && (
-              <div className="space-y-3 text-xs pt-1">
+            {drawerSection === 'profile' && (
+              <div className="space-y-3 text-xs pt-1 max-h-[55vh] overflow-y-auto no-scrollbar">
                 {session ? (
-                  <>
-                    <div className="p-4 rounded-2xl bg-[#F6F6F6] space-y-1">
-                      <p className="font-bold text-sm text-black">{session.contact}</p>
-                      <p className="text-neutral-500">
-                        {session.role === 'vendor' ? 'Shopkeeper Account' : 'Customer Account'}
-                      </p>
-                      {session.phone && <p className="text-neutral-500">+91 {session.phone}</p>}
-                    </div>
-                    <button
-                      onClick={() => {
-                        setIsSideDrawerOpen(false);
-                        handleLogout();
-                        setRoleModalView('customer_login');
-                        setShowRoleModal(true);
-                      }}
-                      className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                  isEditingProfile ? (
+                    <form
+                      onSubmit={handleSaveProfileDetails}
+                      className="p-4 rounded-2xl bg-[#F6F6F6] space-y-2.5"
                     >
-                      Log out
-                    </button>
-                  </>
+                      <div className="flex items-center gap-3 pb-1">
+                        <div className="w-12 h-12 rounded-full bg-black text-white overflow-hidden flex items-center justify-center font-bold text-sm shrink-0">
+                          {profileForm.photoUrl || session.photoUrl ? (
+                            <img
+                              src={profileForm.photoUrl || session.photoUrl}
+                              alt="Profile"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            (profileForm.name || session.contact || 'K')[0].toUpperCase()
+                          )}
+                        </div>
+                        <label className="px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 font-semibold text-black cursor-pointer hover:border-black transition-colors">
+                          <span>Change Photo</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleProfilePhotoUpload}
+                            className="hidden"
+                          />
+                        </label>
+                      </div>
+
+                      <input
+                        type="text"
+                        required
+                        placeholder="Full Name"
+                        value={profileForm.name}
+                        onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                        className="w-full p-2.5 bg-white rounded-xl font-medium text-black border border-neutral-200 outline-none"
+                      />
+                      <input
+                        type="tel"
+                        maxLength={10}
+                        placeholder="Phone Number"
+                        value={profileForm.phone}
+                        onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                        className="w-full p-2.5 bg-white rounded-xl font-medium text-black border border-neutral-200 outline-none"
+                      />
+                      <input
+                        type="email"
+                        placeholder="Email Address"
+                        value={profileForm.email}
+                        onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
+                        className="w-full p-2.5 bg-white rounded-xl font-medium text-black border border-neutral-200 outline-none"
+                      />
+
+                      <div className="grid grid-cols-2 gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingProfile(false)}
+                          className="w-full bg-white border border-neutral-200 text-black font-semibold py-2.5 rounded-full"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="w-full bg-black text-white font-semibold py-2.5 rounded-full khaozi-capsule-shadow"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <>
+                      <div className="p-4 rounded-2xl bg-[#F6F6F6] space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <label
+                              className="relative w-12 h-12 rounded-full bg-black text-white overflow-hidden flex items-center justify-center font-extrabold text-base shrink-0 cursor-pointer group"
+                              title="Tap to upload profile photo"
+                            >
+                              {session.photoUrl ? (
+                                <img
+                                  src={session.photoUrl}
+                                  alt={session.contact}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                (session.contact || 'K')[0].toUpperCase()
+                              )}
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleProfilePhotoUpload}
+                                className="hidden"
+                              />
+                            </label>
+                            <div className="min-w-0">
+                              <p className="font-extrabold text-sm text-black truncate">
+                                {session.fullName || session.contact}
+                              </p>
+                              <p className="text-[11px] text-neutral-500">
+                                {session.role === 'vendor' ? 'Shopkeeper' : 'Customer'}
+                              </p>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileForm({
+                                name: session.fullName || session.contact || '',
+                                phone: session.phone || '',
+                                email: session.email || '',
+                                photoUrl: session.photoUrl || ''
+                              });
+                              setIsEditingProfile(true);
+                            }}
+                            className="px-3 py-1.5 rounded-full bg-white border border-neutral-200 hover:border-black text-[11px] font-semibold text-black shrink-0"
+                          >
+                            Edit
+                          </button>
+                        </div>
+
+                        <div className="space-y-1.5 pt-2 border-t border-neutral-200/70 text-[11px]">
+                          <div className="flex items-center justify-between">
+                            <span className="text-neutral-400 font-semibold">Name</span>
+                            <span className="font-semibold text-black">
+                              {session.fullName || session.contact}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-neutral-400 font-semibold">Phone</span>
+                            <span className="font-semibold text-black">
+                              {session.phone ? `+91 ${session.phone}` : 'Not added'}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="text-neutral-400 font-semibold">Email</span>
+                            <span className="font-semibold text-black truncate max-w-[165px]">
+                              {session.email || 'Add email'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          setIsSideDrawerOpen(false);
+                          handleLogout();
+                          setRoleModalView('customer_login');
+                          setShowRoleModal(true);
+                        }}
+                        className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                      >
+                        Log out
+                      </button>
+                    </>
+                  )
                 ) : (
                   <div className="p-4 rounded-2xl bg-[#F6F6F6] space-y-3">
-                    <p className="text-neutral-600">Sign in to save carts or manage your stall.</p>
+                    <p className="text-neutral-600">Sign in to manage your profile, photo, and saved carts.</p>
                     <button
                       onClick={() => {
                         setIsSideDrawerOpen(false);
@@ -1839,8 +2146,45 @@ export default function App() {
             )}
 
             {drawerSection === 'settings' && (
-              <div className="space-y-3 text-xs pt-1">
-                <div className="p-4 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+              <div className="space-y-2 text-xs pt-1 max-h-[55vh] overflow-y-auto no-scrollbar pr-0.5">
+                {/* Language */}
+                <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+                  <div>
+                    <p className="font-semibold text-black">Language</p>
+                    <p className="text-neutral-500 text-[11px]">{appLanguage}</p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      const nextLang = appLanguage === 'English' ? 'हिन्दी' : 'English';
+                      setAppLanguage(nextLang);
+                      showToast(`Language: ${nextLang}`);
+                    }}
+                    className="px-3.5 py-1.5 rounded-full bg-black text-white font-semibold active:scale-95 transition-transform"
+                  >
+                    {appLanguage === 'English' ? 'EN' : 'HI'}
+                  </button>
+                </div>
+
+                {/* Theme */}
+                <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+                  <div>
+                    <p className="font-semibold text-black">Theme</p>
+                    <p className="text-neutral-500 text-[11px]">{appTheme} Monochrome</p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      const nextTheme = appTheme === 'Light' ? 'Auto' : 'Light';
+                      setAppTheme(nextTheme);
+                      showToast(`Theme: ${nextTheme}`);
+                    }}
+                    className="px-3.5 py-1.5 rounded-full bg-white text-black font-semibold border border-neutral-200 active:scale-95 transition-transform"
+                  >
+                    {appTheme}
+                  </button>
+                </div>
+
+                {/* Auto-locate GPS */}
+                <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-black">Auto-locate GPS</p>
                     <p className="text-neutral-500 text-[11px]">Center map on open</p>
@@ -1848,47 +2192,118 @@ export default function App() {
                   <button
                     onClick={() => setAutoLocateOnOpen(!autoLocateOnOpen)}
                     className={`px-3.5 py-1.5 rounded-full font-semibold transition-all duration-300 ${
-                      autoLocateOnOpen ? 'bg-black text-white' : 'bg-white text-neutral-500 border border-neutral-200'
+                      autoLocateOnOpen
+                        ? 'bg-black text-white'
+                        : 'bg-white text-neutral-500 border border-neutral-200'
                     }`}
                   >
                     {autoLocateOnOpen ? 'On' : 'Off'}
                   </button>
                 </div>
-                <div className="p-4 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+
+                {/* Login & Security */}
+                <button
+                  onClick={() => {
+                    setIsSideDrawerOpen(false);
+                    setRoleModalView('customer_login');
+                    setShowRoleModal(true);
+                  }}
+                  className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] hover:bg-neutral-200/70 flex items-center justify-between text-left transition-colors"
+                >
                   <div>
-                    <p className="font-semibold text-black">City</p>
-                    <p className="text-neutral-500 text-[11px]">Jaipur, Rajasthan</p>
+                    <p className="font-semibold text-black">Login &amp; Security</p>
+                    <p className="text-neutral-500 text-[11px]">
+                      {session ? `Verified • +91 ${session.phone}` : 'OTP & account access'}
+                    </p>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-white text-black font-semibold border border-neutral-200">
-                    Active
+                  <ChevronRight className="w-4 h-4 text-neutral-400" />
+                </button>
+
+                {/* Help & Support (Moved inside Settings) */}
+                <a
+                  href="https://wa.me/919876543210?text=Hi%20KHAOZI%20Help%20%26%20Support"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] hover:bg-neutral-200/70 flex items-center justify-between text-left transition-colors"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <HelpCircle className="w-4 h-4 text-black shrink-0" />
+                    <div>
+                      <p className="font-semibold text-black">Help &amp; Support</p>
+                      <p className="text-neutral-500 text-[11px]">Chat on WhatsApp &amp; FAQs</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-neutral-400" />
+                </a>
+
+                {/* Terms & Conditions */}
+                <button
+                  onClick={() => setActiveLegalDoc('terms')}
+                  className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] hover:bg-neutral-200/70 flex items-center justify-between text-left transition-colors"
+                >
+                  <span className="font-semibold text-black">Terms &amp; Conditions</span>
+                  <ChevronRight className="w-4 h-4 text-neutral-400" />
+                </button>
+
+                {/* Privacy Policy */}
+                <button
+                  onClick={() => setActiveLegalDoc('privacy')}
+                  className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] hover:bg-neutral-200/70 flex items-center justify-between text-left transition-colors"
+                >
+                  <span className="font-semibold text-black">Privacy Policy</span>
+                  <ChevronRight className="w-4 h-4 text-neutral-400" />
+                </button>
+
+                {/* Version 0.1 */}
+                <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+                  <span className="font-semibold text-black">App Version</span>
+                  <span className="px-3 py-1 rounded-full bg-white text-black font-bold border border-neutral-200 text-[11px]">
+                    Version 0.1
                   </span>
                 </div>
               </div>
             )}
-
-            {drawerSection === 'help' && (
-              <div className="space-y-3 text-xs pt-1">
-                <div className="p-4 rounded-2xl bg-[#F6F6F6] space-y-1.5">
-                  <p className="font-semibold text-black">How KHAOZI works</p>
-                  <p className="text-neutral-600 leading-relaxed">
-                    Tap any moving cart pin on the map to check live distance, call, WhatsApp, or get directions.
-                  </p>
-                </div>
-                <a
-                  href="https://wa.me/919876543210?text=Hi%20KHAOZI%20Support"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block w-full text-center bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
-                >
-                  Chat with Support
-                </a>
-              </div>
-            )}
           </div>
 
-          <p className="text-[11px] text-neutral-400">KHAOZI Live Street Food</p>
+          <p className="text-[11px] text-neutral-400">KHAOZI • Version 0.1</p>
         </aside>
       </div>
+
+      {/* LEGAL DOC MODAL (TERMS & CONDITIONS / PRIVACY POLICY) */}
+      {activeLegalDoc && (
+        <div
+          onClick={() => setActiveLegalDoc(null)}
+          className="fixed inset-0 z-[75] bg-black/60 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl text-xs"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-extrabold text-black">
+                {activeLegalDoc === 'terms' ? 'Terms & Conditions' : 'Privacy Policy'}
+              </h3>
+              <button
+                onClick={() => setActiveLegalDoc(null)}
+                className="w-8 h-8 rounded-full bg-[#F6F6F6] flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-neutral-600 leading-relaxed">
+              {activeLegalDoc === 'terms'
+                ? 'KHAOZI connects food lovers with live street-food vendors in real time. Stall timings, menu prices, and live GPS locations are updated directly by registered vendors.'
+                : 'Your live GPS coordinates are used strictly to calculate distance to nearby street-food carts and are never sold or shared with third parties.'}
+            </p>
+            <button
+              onClick={() => setActiveLegalDoc(null)}
+              className="w-full bg-black text-white font-semibold py-3 rounded-full khaozi-capsule-shadow"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ==================================================================== */}
       {/* VIEW 3: VENDOR CONSOLE (MONOCHROME)                                  */}
@@ -2130,6 +2545,20 @@ export default function App() {
               >
                 <X className="w-4 h-4" />
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRatingModalVendorId(selectedVendor.id);
+                  setShowAllReviewsList(false);
+                  setPopupReviewRating(0);
+                  setPopupReviewTitle('');
+                  setPopupReviewComment('');
+                  setShowWriteReviewForm(false);
+                }}
+                className="absolute bottom-3 right-4 bg-black hover:bg-neutral-800 text-white px-3.5 py-1 rounded-full text-[11px] font-semibold khaozi-capsule-shadow transition-transform active:scale-95"
+              >
+                {selectedVendor.rating} ★ Reviews
+              </button>
               <div className="absolute bottom-3 left-4 bg-white/95 backdrop-blur-sm px-3.5 py-1 rounded-full text-[11px] font-semibold text-black khaozi-capsule-shadow">
                 {selectedVendor.isOnline !== false
                   ? userLocation
@@ -2153,26 +2582,16 @@ export default function App() {
                   <h3 className="text-lg font-extrabold text-black mt-0.5">{selectedVendor.name}</h3>
                   <p className="text-neutral-600 mt-0.5">{selectedVendor.landmark}</p>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={(e) => handleOpenRatingModal(selectedVendor.id, e)}
-                    title="View 5-Star Ratings & Comments"
-                    className="bg-black text-white px-3.5 py-2 rounded-full font-semibold khaozi-capsule-shadow hover:scale-105 active:scale-95 transition-transform"
-                  >
-                    {selectedVendor.rating} ★
-                  </button>
-                  <button
-                    onClick={(e) => toggleFollowVendor(selectedVendor.id, e)}
-                    className={`px-4 py-2 rounded-full font-semibold transition-all duration-300 khaozi-capsule-shadow shrink-0 ${
-                      followedVendorIds.includes(selectedVendor.id)
-                        ? 'bg-black text-white'
-                        : 'bg-white border border-neutral-200 text-black'
-                    }`}
-                  >
-                    {followedVendorIds.includes(selectedVendor.id) ? 'Saved' : 'Save'}
-                  </button>
-                </div>
+                <button
+                  onClick={(e) => toggleFollowVendor(selectedVendor.id, e)}
+                  className={`px-4 py-2 rounded-full font-semibold transition-all duration-300 khaozi-capsule-shadow shrink-0 ${
+                    followedVendorIds.includes(selectedVendor.id)
+                      ? 'bg-black text-white'
+                      : 'bg-white border border-neutral-200 text-black'
+                  }`}
+                >
+                  {followedVendorIds.includes(selectedVendor.id) ? 'Saved' : 'Save'}
+                </button>
               </div>
 
               {/* Action Capsule Pills: Location, Call, WhatsApp */}
@@ -2325,126 +2744,245 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
-      {/* 5-STAR RATING & COMMENTS POPUP MODAL (EXACT MONOCHROME THEME)        */}
+      {/* 5-STAR RATINGS & COMMENTS POPUP (PURE MONOCHROME)                    */}
       {/* ==================================================================== */}
-      {ratingModalVendor && (
-        <div className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl border border-neutral-200 max-h-[88vh] overflow-y-auto text-xs">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                  5-Star Ratings &amp; Comments
-                </p>
-                <h3 className="text-base font-extrabold text-black mt-0.5">
-                  {ratingModalVendor.name}
+      {ratingModalVendor && (() => {
+        const displayReviews =
+          ratingModalVendor.reviews && ratingModalVendor.reviews.length > 0
+            ? ratingModalVendor.reviews
+            : [
+                {
+                  id: 'default_rev_1',
+                  title: 'Just what I needed',
+                  userName: 'Aarav K.',
+                  rating: 5,
+                  comment:
+                    'Super fresh taste, hygienic cart, and exact live GPS pin on KHAOZI!',
+                  createdAt: '2h ago'
+                },
+                {
+                  id: 'default_rev_2',
+                  title: 'Must try evening spot',
+                  userName: 'Priya S.',
+                  rating: 5,
+                  comment:
+                    'Very clean setup and quick service even during evening rush.',
+                  createdAt: '1d ago'
+                }
+              ];
+        const totalRatingsCount = Math.max(5, (ratingModalVendor.reviews || []).length + 4);
+        const totalCommentsCount = displayReviews.length;
+
+        return (
+          <div
+            onClick={() => setRatingModalVendorId(null)}
+            className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white w-full max-w-md border border-neutral-200/90 shadow-2xl rounded-[32px] p-5 space-y-4 max-h-[84vh] overflow-y-auto no-scrollbar text-xs khaozi-stack-expand"
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-extrabold tracking-tight text-black">
+                  Ratings &amp; Reviews &rsaquo;
                 </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setRatingModalVendorId(null)}
-                className="w-8 h-8 rounded-full bg-[#F6F6F6] hover:bg-neutral-200 text-black flex items-center justify-center shrink-0 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Rating Summary & Breakdown Bars */}
-            <div className="p-4 rounded-2xl bg-[#F6F6F6] flex items-center gap-4">
-              <div className="text-center pr-4 border-r border-neutral-200 shrink-0">
-                <p className="text-3xl font-extrabold text-black leading-none">
-                  {ratingModalVendor.rating}
-                </p>
-                <p className="text-[11px] font-bold text-black mt-1">★★★★★</p>
-                <p className="text-[10px] text-neutral-500 mt-0.5">
-                  {(ratingModalVendor.reviews || []).length || 1} reviews
-                </p>
-              </div>
-
-              <div className="flex-1 space-y-1.5">
-                {[
-                  { star: 5, width: '86%' },
-                  { star: 4, width: '10%' },
-                  { star: 3, width: '3%' },
-                  { star: 2, width: '1%' },
-                  { star: 1, width: '0%' }
-                ].map((bar) => (
-                  <div key={bar.star} className="flex items-center gap-2 text-[10px] font-semibold">
-                    <span className="w-4 text-neutral-600">{bar.star}★</span>
-                    <div className="flex-1 h-1.5 rounded-full bg-neutral-200 overflow-hidden">
-                      <div className="h-full rounded-full bg-black" style={{ width: bar.width }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Interactive 1-5 Star Selector + Comment Input */}
-            <form onSubmit={handleSubmitPopupReview} className="space-y-2.5">
-              <div className="grid grid-cols-5 gap-1.5">
-                {[1, 2, 3, 4, 5].map((star) => {
-                  const isSelected = star <= popupStarRating;
-                  return (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setPopupStarRating(star)}
-                      aria-label={`${star} star`}
-                      className={`py-2 rounded-full text-sm font-bold transition-all duration-200 active:scale-95 ${
-                        isSelected
-                          ? 'bg-black text-white khaozi-capsule-shadow'
-                          : 'bg-[#F6F6F6] text-neutral-500 hover:text-black'
-                      }`}
-                    >
-                      ★
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Write your taste or hygiene comment..."
-                  value={popupCommentInput}
-                  onChange={(e) => setPopupCommentInput(e.target.value)}
-                  className="flex-1 px-4 py-2.5 bg-[#F6F6F6] rounded-full font-medium outline-none"
-                />
                 <button
-                  type="submit"
-                  className="bg-black text-white font-semibold px-5 py-2.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform shrink-0"
+                  type="button"
+                  onClick={() => setRatingModalVendorId(null)}
+                  className="w-8 h-8 rounded-full bg-[#F6F6F6] hover:bg-neutral-200 flex items-center justify-center shrink-0 transition-colors"
                 >
-                  Post
+                  <X className="w-4 h-4 text-black" />
                 </button>
               </div>
-            </form>
 
-            {/* Customer Comments Feed */}
-            <div className="space-y-2 pt-2 border-t border-neutral-100">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
-                Customer Comments ({(ratingModalVendor.reviews || []).length})
-              </p>
-              {(ratingModalVendor.reviews || []).length === 0 ? (
-                <p className="text-neutral-500 py-3 text-center bg-[#F6F6F6] rounded-2xl">
-                  No comments yet. Be the first to rate 5 ★!
-                </p>
-              ) : (
-                (ratingModalVendor.reviews || []).map((rev) => (
-                  <div key={rev.id} className="p-3.5 rounded-2xl bg-[#F6F6F6] space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-black">{rev.userName}</span>
-                      <span className="px-2.5 py-0.5 rounded-full bg-black text-white text-[10px] font-bold">
-                        {rev.rating} ★
+              {/* Big Score Left + Ratings & Comments Counts Right (Stars Removed) */}
+              <div className="flex items-center justify-between pt-0.5">
+                <span className="text-5xl font-extrabold tracking-tight text-black leading-none">
+                  {Number(ratingModalVendor.rating || 4.9).toFixed(1)}
+                </span>
+
+                <div className="text-right space-y-1">
+                  <p className="text-xs font-extrabold text-black">
+                    {totalRatingsCount} Ratings
+                  </p>
+                  <p className="text-[11px] font-semibold text-neutral-500">
+                    {totalCommentsCount} {totalCommentsCount === 1 ? 'Comment' : 'Comments'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Most Helpful Reviews — Tap Card to Expand Everyone's Comments */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-bold text-black">Most Helpful Reviews</p>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllReviewsList((prev) => !prev)}
+                    className="text-[11px] font-semibold text-neutral-500 hover:text-black transition-colors"
+                  >
+                    {showAllReviewsList ? 'Hide all' : `See all (${totalCommentsCount})`}
+                  </button>
+                </div>
+
+                {/* Clickable Blurred Stall Image Feature Card */}
+                <div
+                  onClick={() => setShowAllReviewsList((prev) => !prev)}
+                  className="relative w-full rounded-2xl overflow-hidden border border-neutral-200/80 min-h-[126px] flex flex-col justify-between p-3.5 cursor-pointer group active:scale-[0.99] transition-transform"
+                  title="Tap to view all customer comments"
+                >
+                  <img
+                    src={ratingModalVendor.photoUrl}
+                    alt={ratingModalVendor.name}
+                    className="absolute inset-0 w-full h-full object-cover blur-[5px] scale-110 group-hover:scale-115 transition-transform duration-500 pointer-events-none"
+                  />
+                  <div className="absolute inset-0 bg-black/60 pointer-events-none" />
+
+                  <div className="relative z-10 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-extrabold text-sm text-white tracking-tight drop-shadow-sm">
+                        {ratingModalVendor.name}
+                      </p>
+                      <span className="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-[10px] font-semibold">
+                        {showAllReviewsList ? 'Showing all' : 'Tap for all comments'}
                       </span>
                     </div>
-                    <p className="text-neutral-700 leading-relaxed">{rev.comment}</p>
-                    <p className="text-[10px] text-neutral-400">{rev.createdAt}</p>
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/85">
+                      <span className="font-bold text-white tracking-tight">
+                        {'★'.repeat(displayReviews[0]?.rating || 5)}
+                      </span>
+                      <span>·</span>
+                      <span>
+                        {displayReviews[0]?.createdAt || 'Today'} · {displayReviews[0]?.userName}
+                      </span>
+                    </div>
+                    <p className="text-white/95 leading-relaxed line-clamp-2 pt-0.5">
+                      {displayReviews[0]?.comment}
+                    </p>
                   </div>
-                ))
+                </div>
+
+                {/* Expanded All People's Comments List */}
+                {showAllReviewsList && (
+                  <div className="space-y-2 pt-1 max-h-48 overflow-y-auto no-scrollbar">
+                    {displayReviews.map((rev) => (
+                      <div
+                        key={rev.id}
+                        className="p-3 rounded-2xl bg-[#F6F6F6] border border-neutral-200/70 space-y-1"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-black">{rev.userName}</span>
+                          <span className="font-extrabold text-black text-[11px]">
+                            {'★'.repeat(rev.rating || 5)}
+                          </span>
+                        </div>
+                        {rev.title && (
+                          <p className="font-semibold text-[11px] text-black">{rev.title}</p>
+                        )}
+                        <p className="text-neutral-600 leading-relaxed">{rev.comment}</p>
+                        <p className="text-[10px] text-neutral-400">{rev.createdAt || 'Recently'}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Tap to Rate — 5 Pure Black Outline/Filled Stars (Zero Numbers, Zero Blue) */}
+              <div className="pt-1 text-center space-y-2">
+                <p className="text-xs font-bold text-black">Tap to Rate</p>
+                <div className="flex items-center justify-center gap-3">
+                  {[1, 2, 3, 4, 5].map((star) => {
+                    const isFilled = star <= popupReviewRating;
+                    return (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => {
+                          setPopupReviewRating(star);
+                          setShowWriteReviewForm(true);
+                        }}
+                        className="p-1 transition-transform duration-200 active:scale-75 hover:scale-110"
+                        aria-label={`Rate ${star} stars`}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          className={`w-7 h-7 transition-colors duration-200 ${
+                            isFilled
+                              ? 'fill-black text-black'
+                              : 'fill-transparent text-black stroke-[1.8]'
+                          }`}
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                          />
+                        </svg>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Expandable Monochrome Review Form */}
+              {showWriteReviewForm && (
+                <form
+                  onSubmit={handleAddPopupReview}
+                  className="p-3.5 rounded-2xl bg-[#F6F6F6] space-y-2.5"
+                >
+                  <input
+                    type="text"
+                    placeholder="Headline (e.g. Best taste in Jaipur)"
+                    value={popupReviewTitle}
+                    onChange={(e) => setPopupReviewTitle(e.target.value)}
+                    className="w-full p-2.5 bg-white rounded-xl outline-none font-medium text-black border border-neutral-200"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Share your experience..."
+                    value={popupReviewComment}
+                    onChange={(e) => setPopupReviewComment(e.target.value)}
+                    className="w-full p-2.5 bg-white rounded-xl outline-none text-black border border-neutral-200"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full bg-black text-white font-semibold py-2.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                  >
+                    Submit Review
+                  </button>
+                </form>
               )}
+
+              {/* Bottom Two Pure Monochrome Capsule Buttons */}
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowWriteReviewForm((prev) => !prev)}
+                  className="bg-[#F6F6F6] hover:bg-neutral-200/80 text-black font-semibold py-3 rounded-2xl flex items-center justify-center gap-2 transition-colors active:scale-95"
+                >
+                  <MessageCircle className="w-4 h-4 text-black" />
+                  <span>Write a Review</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = ratingModalVendor;
+                    setRatingModalVendorId(null);
+                    setReportModalVendor(target);
+                  }}
+                  className="bg-[#F6F6F6] hover:bg-neutral-200/80 text-black font-semibold py-3 rounded-2xl flex items-center justify-center gap-2 transition-colors active:scale-95"
+                >
+                  <HelpCircle className="w-4 h-4 text-black" />
+                  <span>Stall Support</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* ==================================================================== */}
       {/* UBER-CLEAN AUTH & ROLE MODAL                                         */}
