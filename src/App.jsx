@@ -2,8 +2,8 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   MapPin, Search,
   X, Crosshair, Trash2, Phone, MessageCircle,
-  QrCode, User, ArrowRight, Menu, SlidersHorizontal, HelpCircle, Settings, Bell,
-  ChevronRight
+  QrCode, User, ArrowRight, Menu, SlidersHorizontal, Settings, Bell,
+  ChevronRight, Shield, Globe, Sun, FileText, Lock, Camera, HelpCircle, ChevronLeft
 } from 'lucide-react';
 
 // ============================================================================
@@ -70,12 +70,97 @@ const FOOD_CATEGORIES = [
 ];
 
 const TRANSLATIONS = {
-  EN: {
+  English: {
     discover: 'List View',
     liveMap: 'Map',
     saved: 'Saved',
     searchPlaceholder: 'Search dish or chowk...',
-    directions: 'Directions'
+    directions: 'Directions',
+    filter: 'Filter',
+    all: 'All',
+    veg: 'Veg',
+    nonVeg: 'Non-Veg',
+    open: 'Open',
+    offline: 'Offline',
+    menu: 'Menu',
+    overview: 'Overview',
+    reviews: 'Reviews',
+    location: 'Location',
+    call: 'Call',
+    whatsapp: 'WhatsApp',
+    save: 'Save',
+    savedBadge: 'Saved',
+    profile: 'Profile',
+    settings: 'Settings',
+    notifications: 'Notifications',
+    markAllRead: 'Mark all read',
+    signIn: 'Sign in',
+    logOut: 'Log out',
+    editProfile: 'Edit Profile',
+    saveProfile: 'Save Profile',
+    language: 'Language',
+    theme: 'Theme',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'System',
+    loginSecurity: 'Login & Security',
+    helpSupport: 'Help & Support',
+    terms: 'Terms & Conditions',
+    privacy: 'Privacy Policy',
+    version: 'Version 0.1',
+    ratingsReviews: 'Ratings & Reviews',
+    mostHelpful: 'Most Helpful Reviews',
+    tapToRate: 'Tap to Rate',
+    writeReview: 'Write a Review',
+    postReview: 'Post Review',
+    ratingsLabel: 'Ratings',
+    commentsLabel: 'Comments'
+  },
+  Hindi: {
+    discover: 'लिस्ट व्यू',
+    liveMap: 'मैप',
+    saved: 'सेव्ड',
+    searchPlaceholder: 'डिश या चौक खोजें...',
+    directions: 'दिशा-निर्देश',
+    filter: 'फ़िल्टर',
+    all: 'सभी',
+    veg: 'शाकाहारी',
+    nonVeg: 'मांसाहारी',
+    open: 'खुला है',
+    offline: 'बंद है',
+    menu: 'मेनू',
+    overview: 'जानकारी',
+    reviews: 'रिव्यू',
+    location: 'लोकेशन',
+    call: 'कॉल',
+    whatsapp: 'व्हाट्सएप',
+    save: 'सेव करें',
+    savedBadge: 'सेव्ड',
+    profile: 'प्रोफ़ाइल',
+    settings: 'सेटिंग्स',
+    notifications: 'नोटिफ़िकेशन',
+    markAllRead: 'सभी पढ़ा हुआ करें',
+    signIn: 'साइन इन करें',
+    logOut: 'लॉग आउट',
+    editProfile: 'प्रोफ़ाइल बदलें',
+    saveProfile: 'प्रोफ़ाइल सेव करें',
+    language: 'भाषा',
+    theme: 'थीम',
+    light: 'लाइट',
+    dark: 'डार्क',
+    system: 'सिस्टम',
+    loginSecurity: 'लॉगिन और सुरक्षा',
+    helpSupport: 'सहायता और सपोर्ट',
+    terms: 'नियम और शर्तें',
+    privacy: 'गोपनीयता नीति',
+    version: 'संस्करण 0.1',
+    ratingsReviews: 'रेटिंग और रिव्यू',
+    mostHelpful: 'सबसे उपयोगी रिव्यू',
+    tapToRate: 'रेट करने के लिए टैप करें',
+    writeReview: 'रिव्यू लिखें',
+    postReview: 'रिव्यू पोस्ट करें',
+    ratingsLabel: 'रेटिंग',
+    commentsLabel: 'कमेंट्स'
   }
 };
 
@@ -95,6 +180,7 @@ const INITIAL_VENDORS = [
     todaysSpecial: 'Crispy Aloo Tikki & Dahi Bhalla',
     photoUrl: 'https://images.unsplash.com/photo-1606491956689-2ea866880c84?auto=format&fit=crop&w=800&q=80',
     rating: 4.9,
+    ratingsCount: 18,
     followersCount: 142,
     crowdStatus: 'No Wait',
     planType: 'FOUNDER_10',
@@ -119,9 +205,18 @@ const INITIAL_VENDORS = [
       {
         id: 'rev_1',
         userName: 'Aarav K.',
+        title: 'Best crispy tikki in Raja Park!',
         rating: 5,
-        comment: 'Best crispy tikki in Raja Park!',
+        comment: 'Super fresh taste, hygienic cart, and exact live GPS pin on KHAOZI!',
         createdAt: '2h ago'
+      },
+      {
+        id: 'rev_1b',
+        userName: 'Neha S.',
+        title: 'Must try Dahi Bhalla',
+        rating: 5,
+        comment: 'Chutney and crunch are unbeatable every evening.',
+        createdAt: '1d ago'
       }
     ]
   },
@@ -140,6 +235,7 @@ const INITIAL_VENDORS = [
     todaysSpecial: 'Adrak Elaichi Kullad Chai',
     photoUrl: 'https://images.unsplash.com/photo-1561336313-0bd5e0b27ec8?auto=format&fit=crop&w=800&q=80',
     rating: 4.9,
+    ratingsCount: 24,
     followersCount: 210,
     crowdStatus: 'Thodi Bheed',
     planType: 'FOUNDER_10',
@@ -152,7 +248,16 @@ const INITIAL_VENDORS = [
       { name: 'Cold Coffee', price: 60 }
     ],
     offers: [],
-    reviews: []
+    reviews: [
+      {
+        id: 'rev_2',
+        userName: 'Rohan M.',
+        title: 'Evening chai spot!',
+        rating: 5,
+        comment: 'Adrak kullad chai with warm bun maska is pure bliss.',
+        createdAt: '3h ago'
+      }
+    ]
   },
   {
     id: 'v_3',
@@ -169,6 +274,7 @@ const INITIAL_VENDORS = [
     todaysSpecial: 'Afghani Malai Chicken Momos',
     photoUrl: 'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=800&q=80',
     rating: 4.8,
+    ratingsCount: 15,
     followersCount: 185,
     crowdStatus: 'No Wait',
     planType: 'FOUNDER_10',
@@ -189,7 +295,16 @@ const INITIAL_VENDORS = [
         description: 'Show code before ordering.'
       }
     ],
-    reviews: []
+    reviews: [
+      {
+        id: 'rev_3',
+        userName: 'Kabir T.',
+        title: 'Smoky tandoori flavor',
+        rating: 5,
+        comment: 'Red chutney and smoky tandoori momos are top notch.',
+        createdAt: '5h ago'
+      }
+    ]
   }
 ];
 
@@ -247,7 +362,7 @@ export default function App() {
   // Dietary Preference: 'everything' | 'veg' | 'nonveg'
   const [dietFilter, setDietFilter] = useState('everything');
 
-  // Search Icon Drawer & Filters
+  // Search Capsule & Click-Outside Handler
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchInputRef = useRef(null);
   const searchWrapperRef = useRef(null);
@@ -258,26 +373,51 @@ export default function App() {
   const [isFilterMenuOpen, setIsFilterMenuOpen] = useState(false);
   const [activeSheetTab, setActiveSheetTab] = useState('overview');
 
-  // Three-Lines Drawer State (Profile, Settings)
+  // Three-Lines Drawer State (Profile & Settings)
   const [isSideDrawerOpen, setIsSideDrawerOpen] = useState(false);
   const [drawerSection, setDrawerSection] = useState('profile');
-  const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [profileForm, setProfileForm] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    photoUrl: ''
-  });
-  const [autoLocateOnOpen, setAutoLocateOnOpen] = useState(true);
   const [appLanguage, setAppLanguage] = useState('English');
-  const [appTheme, setAppTheme] = useState('Light');
-  const [activeLegalDoc, setActiveLegalDoc] = useState(null);
+  const [appTheme, setAppTheme] = useState('Light'); // 'Light' | 'Dark' | 'System'
+  const [systemPrefersDark, setSystemPrefersDark] = useState(() => {
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return false;
+  });
+  const [activeLegalSheet, setActiveLegalSheet] = useState(null);
+
+  // Login & Security States (2FA & Password Reset)
+  const [is2FAEnabled, setIs2FAEnabled] = useState(true);
+  const [securityPasswordInput, setSecurityPasswordInput] = useState('');
+  const [securityConfirmInput, setSecurityConfirmInput] = useState('');
+  const [forgotOtpSent, setForgotOtpSent] = useState('');
+  const [forgotOtpInput, setForgotOtpInput] = useState('');
+
+  // Profile Editing States
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [profileNameInput, setProfileNameInput] = useState('');
+  const [profilePhoneInput, setProfilePhoneInput] = useState('');
+  const [profileEmailInput, setProfileEmailInput] = useState('');
+
+  // In-App Route Line State (Replaces external Google Maps)
+  const [activeRouteVendorId, setActiveRouteVendorId] = useState(null);
+  const routePolylineRef = useRef(null);
+
+  // Post-Visit Rating Prompt (2-3 mins after arriving/eating at location)
+  const [activeVisitTracking, setActiveVisitTracking] = useState(null);
+  const [ratingPromptBanner, setRatingPromptBanner] = useState(null);
+
+  // Ratings & Reviews Popup Modal State
+  const [ratingModalVendorId, setRatingModalVendorId] = useState(null);
+  const [popupReviewRating, setPopupReviewRating] = useState(0);
+  const [popupReviewTitle, setPopupReviewTitle] = useState('');
+  const [popupReviewComment, setPopupReviewComment] = useState('');
+  const [showWriteReviewForm, setShowWriteReviewForm] = useState(false);
+  const [showAllReviewsList, setShowAllReviewsList] = useState(false);
 
   // Bell Notification Popover & Animated Ring State
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [bellRingKey, setBellRingKey] = useState(1);
-  const [activeVisitTracking, setActiveVisitTracking] = useState(null);
-  const [ratingPromptBanner, setRatingPromptBanner] = useState(null);
   const [notifications, setNotifications] = useState([
     {
       id: 'n_1',
@@ -302,24 +442,76 @@ export default function App() {
     [notifications]
   );
 
+  // Listen to System Theme Changes
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e) => setSystemPrefersDark(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  const isDarkTheme = appTheme === 'Dark' || (appTheme === 'System' && systemPrefersDark);
+
+  // Close Search Bar when clicking anywhere outside
+  useEffect(() => {
+    if (!isSearchOpen) return;
+    const handleOutsideClick = (e) => {
+      if (searchWrapperRef.current && !searchWrapperRef.current.contains(e.target)) {
+        setIsSearchOpen(false);
+        setOlaSuggestions([]);
+      }
+    };
+    document.addEventListener('pointerdown', handleOutsideClick);
+    return () => document.removeEventListener('pointerdown', handleOutsideClick);
+  }, [isSearchOpen]);
+
+  // Post-Eat 2.5-Minute Rating Notification Trigger
+  const triggerPostVisitRatingNotification = (visit) => {
+    if (!visit) return;
+    const newNotif = {
+      id: `rate_notif_${Date.now()}`,
+      title:
+        appLanguage === 'English'
+          ? `How was ${visit.vendorName}? Tap to rate ★★★★★`
+          : `${visit.vendorName} कैसा था? रेट करें ★★★★★`,
+      subtitle:
+        appLanguage === 'English'
+          ? 'Share a quick rating & review'
+          : 'अपना अनुभव शेयर करें',
+      time: 'Just now',
+      unread: true,
+      vendorId: visit.vendorId,
+      openRatingModal: true
+    };
+    setNotifications((prev) => [newNotif, ...prev]);
+    setBellRingKey((k) => k + 1);
+    setRatingPromptBanner({
+      vendorId: visit.vendorId,
+      vendorName: visit.vendorName
+    });
+    setActiveVisitTracking(null);
+  };
+
+  useEffect(() => {
+    if (!activeVisitTracking) return;
+    // Triggers 2.5 minutes (150,000 ms) after starting directions / arriving at the stall
+    const timer = setTimeout(() => {
+      triggerPostVisitRatingNotification(activeVisitTracking);
+    }, 150000);
+    return () => clearTimeout(timer);
+  }, [activeVisitTracking]);
+
   // Map Refs
   const mapContainerRef = useRef(null);
   const leafletMapRef = useRef(null);
   const tileLayerRef = useRef(null);
   const markersLayerRef = useRef(null);
   const userMarkerRef = useRef(null);
-  const routePolylineRef = useRef(null);
   const [mapReady, setMapReady] = useState(false);
-  const [activeRouteVendorId, setActiveRouteVendorId] = useState(null);
 
   // Modals
   const [selectedVendorId, setSelectedVendorId] = useState(null);
-  const [ratingModalVendorId, setRatingModalVendorId] = useState(null);
-  const [showAllReviewsList, setShowAllReviewsList] = useState(false);
-  const [popupReviewRating, setPopupReviewRating] = useState(0);
-  const [popupReviewTitle, setPopupReviewTitle] = useState('');
-  const [popupReviewComment, setPopupReviewComment] = useState('');
-  const [showWriteReviewForm, setShowWriteReviewForm] = useState(false);
   const [showRoleModal, setShowRoleModal] = useState(() => !safeStorage.get(SESSION_KEY, null));
   const [roleModalView, setRoleModalView] = useState('customer_login');
   const [vendorSubMode, setVendorSubMode] = useState('login');
@@ -370,7 +562,7 @@ export default function App() {
   const [newOfferDiscount, setNewOfferDiscount] = useState('');
   const [newOfferCode, setNewOfferCode] = useState('');
 
-  const t = (key) => TRANSLATIONS.EN[key] || key;
+  const t = (key) => TRANSLATIONS[appLanguage]?.[key] || TRANSLATIONS.English[key] || key;
 
   const navItems = useMemo(
     () =>
@@ -380,7 +572,7 @@ export default function App() {
             { id: 'vendor_menu', label: 'Menu & Deals' },
             { id: 'vendor_qr', label: 'QR Poster' },
             { id: 'vendor_stats', label: 'Insights' },
-            { id: 'map', label: 'Map' }
+            { id: 'map', label: t('liveMap') }
           ]
         : [
             { id: 'map', label: t('liveMap') },
@@ -390,7 +582,7 @@ export default function App() {
               label: `${t('saved')}${followedVendorIds.length ? ` (${followedVendorIds.length})` : ''}`
             }
           ],
-    [currentRole, followedVendorIds.length]
+    [currentRole, followedVendorIds.length, appLanguage]
   );
 
   const activeNavIndex = Math.max(
@@ -402,39 +594,6 @@ export default function App() {
     setToastMessage({ text, type });
     setTimeout(() => setToastMessage(null), 3000);
   };
-
-  const triggerPostVisitRatingNotification = (vendor) => {
-    if (!vendor) return;
-    const notifId = `rate_notif_${Date.now()}`;
-    setNotifications((prev) => [
-      {
-        id: notifId,
-        title: `How was ${vendor.name}?`,
-        subtitle: 'Tap to give a 5-star rating & quick comment ★',
-        time: 'Just now',
-        unread: true,
-        vendorId: vendor.id,
-        actionType: 'rate'
-      },
-      ...prev
-    ]);
-    setBellRingKey((k) => k + 1);
-    setRatingPromptBanner(vendor);
-    setActiveVisitTracking(null);
-  };
-
-  // Trigger post-visit rating notification 2.5 mins after reaching/heading to a stall
-  useEffect(() => {
-    if (!activeVisitTracking?.vendorId) return;
-    const targetVendor = vendors.find((v) => v.id === activeVisitTracking.vendorId);
-    if (!targetVendor) return;
-
-    const timer = setTimeout(() => {
-      triggerPostVisitRatingNotification(targetVendor);
-    }, 150000); // 2.5 minutes (150,000 ms)
-
-    return () => clearTimeout(timer);
-  }, [activeVisitTracking, vendors]);
 
   // Auto-request User Location immediately on App Open
   useEffect(() => {
@@ -506,19 +665,6 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Close search capsule when clicking or tapping anywhere outside
-  useEffect(() => {
-    if (!isSearchOpen) return;
-    const handleOutsideClick = (event) => {
-      if (searchWrapperRef.current && !searchWrapperRef.current.contains(event.target)) {
-        setIsSearchOpen(false);
-        searchInputRef.current?.blur();
-      }
-    };
-    document.addEventListener('pointerdown', handleOutsideClick);
-    return () => document.removeEventListener('pointerdown', handleOutsideClick);
-  }, [isSearchOpen]);
-
   // Multi-tab sync
   useEffect(() => {
     let bc = null;
@@ -579,6 +725,11 @@ export default function App() {
   const ratingModalVendor = useMemo(
     () => vendors.find((v) => v.id === ratingModalVendorId) || null,
     [vendors, ratingModalVendorId]
+  );
+
+  const activeRouteVendor = useMemo(
+    () => vendors.find((v) => v.id === activeRouteVendorId) || null,
+    [vendors, activeRouteVendorId]
   );
 
   const managingVendor = useMemo(
@@ -663,7 +814,7 @@ export default function App() {
     };
   }, [searchQuery, userLocation.lat, userLocation.lng]);
 
-  // Initialize Clean Monochrome Leaflet Map on 'map' view
+  // Initialize Clean Monochrome Leaflet Map + In-App Route Polyline on 'map' view
   useEffect(() => {
     if (!mapReady || !window.L || activeTab !== 'map' || !mapContainerRef.current) return;
 
@@ -709,6 +860,28 @@ export default function App() {
       }).addTo(map);
     }
 
+    // Draw or remove In-App Route Line (no external Google Maps)
+    if (routePolylineRef.current) {
+      map.removeLayer(routePolylineRef.current);
+      routePolylineRef.current = null;
+    }
+    if (activeRouteVendor) {
+      const midLat = (userLocation.lat + activeRouteVendor.lat) / 2 + 0.0012;
+      const midLng = (userLocation.lng + activeRouteVendor.lng) / 2 - 0.0012;
+      const routeCoords = [
+        [userLocation.lat, userLocation.lng],
+        [midLat, midLng],
+        [activeRouteVendor.lat, activeRouteVendor.lng]
+      ];
+      routePolylineRef.current = L.polyline(routeCoords, {
+        color: isDarkTheme ? '#FFFFFF' : '#000000',
+        weight: 4,
+        opacity: 0.9,
+        dashArray: '8, 8'
+      }).addTo(map);
+      map.fitBounds(routePolylineRef.current.getBounds(), { padding: [70, 70] });
+    }
+
     const markersLayer = markersLayerRef.current;
     const activeIds = new Set(processedVendors.map((v) => v.id));
 
@@ -721,7 +894,7 @@ export default function App() {
 
     processedVendors.forEach((vendor) => {
       const isOnline = vendor.isOnline !== false;
-      const isSelected = selectedVendorId === vendor.id;
+      const isSelected = selectedVendorId === vendor.id || activeRouteVendorId === vendor.id;
       const bg = !isOnline ? '#E5E5E5' : isSelected ? '#000000' : '#FFFFFF';
       const text = !isOnline ? '#737373' : isSelected ? '#FFFFFF' : '#000000';
       const border = !isOnline
@@ -769,7 +942,7 @@ export default function App() {
       cancelAnimationFrame(rafId);
       clearTimeout(timerId);
     };
-  }, [mapReady, activeTab, processedVendors, userLocation, selectedVendorId]);
+  }, [mapReady, activeTab, processedVendors, userLocation, selectedVendorId, activeRouteVendorId, activeRouteVendor, isDarkTheme]);
 
   useEffect(() => {
     if (activeTab !== 'map' || !mapContainerRef.current || typeof ResizeObserver === 'undefined') return;
@@ -792,38 +965,6 @@ export default function App() {
       }
     };
   }, [activeTab]);
-
-  // Draw In-App Live Route Line on KHAOZI Map (No Google Maps Redirect)
-  useEffect(() => {
-    if (!mapReady || !window.L || activeTab !== 'map' || !leafletMapRef.current) return;
-    const L = window.L;
-    const map = leafletMapRef.current;
-
-    if (routePolylineRef.current) {
-      map.removeLayer(routePolylineRef.current);
-      routePolylineRef.current = null;
-    }
-
-    if (!activeRouteVendorId) return;
-    const targetVendor = vendors.find((v) => v.id === activeRouteVendorId);
-    if (!targetVendor) return;
-
-    const latlngs = [
-      [userLocation.lat, userLocation.lng],
-      [targetVendor.lat, targetVendor.lng]
-    ];
-
-    const polyline = L.polyline(latlngs, {
-      color: '#000000',
-      weight: 4.5,
-      opacity: 0.9,
-      dashArray: '8, 8',
-      lineCap: 'round'
-    }).addTo(map);
-
-    routePolylineRef.current = polyline;
-    map.fitBounds(polyline.getBounds(), { padding: [70, 70], maxZoom: 16 });
-  }, [mapReady, activeTab, activeRouteVendorId, userLocation, vendors]);
 
   // Continuous GPS watch for moving street carts
   useEffect(() => {
@@ -935,7 +1076,11 @@ export default function App() {
         setSelectedVendorId(null);
         setActiveRouteVendorId(target.id);
         setActiveTab('map');
-        setActiveVisitTracking({ vendorId: target.id, startedAt: Date.now() });
+        setActiveVisitTracking({
+          vendorId: target.id,
+          vendorName: target.name,
+          startedAt: Date.now()
+        });
       }
     };
     triggerDeviceLocationAccess(openPending);
@@ -1023,6 +1168,7 @@ export default function App() {
       todaysSpecial: `Fresh ${regForm.category}`,
       photoUrl: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80',
       rating: 5.0,
+      ratingsCount: 1,
       followersCount: 1,
       crowdStatus: 'No Wait',
       planType: foundingSlotsRemaining > 0 ? 'FOUNDER_10' : 'REGULAR_399',
@@ -1041,7 +1187,7 @@ export default function App() {
       fullName: newStall.ownerName,
       phone: cleanPhone,
       email: '',
-      photoUrl: newStall.photoUrl || '',
+      photoUrl: newStall.photoUrl,
       vendorId: newStallId,
       stallName: newStall.name
     });
@@ -1059,6 +1205,36 @@ export default function App() {
     showToast('Logged out');
   };
 
+  // Profile Photo & Details Handlers
+  const handleProfilePhotoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !session) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        updateSession({ ...session, photoUrl: reader.result });
+        showToast('Profile photo updated');
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveProfileDetails = (e) => {
+    e.preventDefault();
+    if (!session) return;
+    const nextName = profileNameInput.trim() || session.contact;
+    updateSession({
+      ...session,
+      contact: nextName,
+      fullName: nextName,
+      phone: profilePhoneInput.trim() || session.phone,
+      email: profileEmailInput.trim()
+    });
+    setIsEditingProfile(false);
+    showToast('Profile saved');
+  };
+
+  // In-App Directions (Shows live route line inside KHAOZI Map — never opens external Google Maps)
   const handleGetDirections = (vendor) => {
     if (!session) {
       setPendingDirectionVendor(vendor);
@@ -1070,14 +1246,21 @@ export default function App() {
     setSelectedVendorId(null);
     setActiveRouteVendorId(vendor.id);
     setActiveTab('map');
-    setActiveVisitTracking({ vendorId: vendor.id, startedAt: Date.now() });
-    showToast(`Live route to ${vendor.name} started on KHAOZI Map`);
+    setActiveVisitTracking({
+      vendorId: vendor.id,
+      vendorName: vendor.name,
+      startedAt: Date.now()
+    });
+    showToast(
+      appLanguage === 'English'
+        ? `Showing live route to ${vendor.name}`
+        : `${vendor.name} का लाइव रास्ता मैप पर दिख रहा है`
+    );
   };
 
   const handleShareStall = (vendor, e) => {
     if (e) e.stopPropagation();
-    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${vendor.lat},${vendor.lng}`;
-    const shareText = `${vendor.name} (${vendor.isOnline !== false ? 'Open' : 'Offline'}) at ${vendor.landmark} — ${mapsUrl}`;
+    const shareText = `${vendor.name} (${vendor.isOnline !== false ? 'Open' : 'Offline'}) at ${vendor.landmark} — Live on KHAOZI`;
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -1104,38 +1287,66 @@ export default function App() {
     const newReview = {
       id: `rev_${Date.now()}`,
       userName: session?.fullName || session?.contact || 'Jaipur Foodie',
+      title: 'Great street food!',
       rating: Number(reviewRating),
       comment: reviewComment.trim(),
       createdAt: 'Just now'
     };
     const existing = selectedVendor.reviews || [];
-    updateVendorInDB(selectedVendor.id, { reviews: [newReview, ...existing] });
+    const nextRatingsCount = (selectedVendor.ratingsCount || existing.length || 1) + 1;
+    const nextAvg = Number(
+      (((selectedVendor.rating || 5) * (nextRatingsCount - 1) + Number(reviewRating)) / nextRatingsCount).toFixed(1)
+    );
+    updateVendorInDB(selectedVendor.id, {
+      reviews: [newReview, ...existing],
+      rating: nextAvg,
+      ratingsCount: nextRatingsCount
+    });
     setReviewComment('');
     showToast('Review posted');
   };
 
-  const handleAddPopupReview = (e) => {
+  const handleQuickStarRate = (vendor, stars) => {
+    if (!vendor) return;
+    setPopupReviewRating(stars);
+    const existing = vendor.reviews || [];
+    const nextRatingsCount = (vendor.ratingsCount || existing.length || 1) + 1;
+    const nextAvg = Number(
+      (((vendor.rating || 5) * (nextRatingsCount - 1) + stars) / nextRatingsCount).toFixed(1)
+    );
+    updateVendorInDB(vendor.id, {
+      rating: nextAvg,
+      ratingsCount: nextRatingsCount
+    });
+    showToast(`Rated ${stars} ★`);
+  };
+
+  const handlePopupReviewSubmit = (e) => {
     e.preventDefault();
     if (!ratingModalVendor || !popupReviewComment.trim()) return;
     const chosenStars = popupReviewRating > 0 ? popupReviewRating : 5;
     const newReview = {
       id: `rev_${Date.now()}`,
       userName: session?.fullName || session?.contact || 'Jaipur Foodie',
-      title: popupReviewTitle.trim() || 'Great street food!',
-      rating: Number(chosenStars),
+      title: popupReviewTitle.trim() || 'Great experience!',
+      rating: chosenStars,
       comment: popupReviewComment.trim(),
       createdAt: 'Just now'
     };
     const existing = ratingModalVendor.reviews || [];
-    const nextReviews = [newReview, ...existing];
-    const totalSum =
-      (ratingModalVendor.rating || 4.9) * Math.max(1, existing.length) + Number(chosenStars);
-    const nextAvg = Number((totalSum / (Math.max(1, existing.length) + 1)).toFixed(1));
-    updateVendorInDB(ratingModalVendor.id, { reviews: nextReviews, rating: nextAvg });
+    const nextRatingsCount = (ratingModalVendor.ratingsCount || existing.length || 1) + 1;
+    const nextAvg = Number(
+      (((ratingModalVendor.rating || 5) * (nextRatingsCount - 1) + chosenStars) / nextRatingsCount).toFixed(1)
+    );
+    updateVendorInDB(ratingModalVendor.id, {
+      reviews: [newReview, ...existing],
+      rating: nextAvg,
+      ratingsCount: nextRatingsCount
+    });
     setPopupReviewTitle('');
     setPopupReviewComment('');
     setShowWriteReviewForm(false);
-    showToast('Rating & comment posted');
+    showToast('Review posted');
   };
 
   // Vendor Controls
@@ -1236,48 +1447,13 @@ export default function App() {
     showToast('Offer published');
   };
 
-  const handleProfilePhotoUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        const nextPhoto = reader.result;
-        setProfileForm((prev) => ({ ...prev, photoUrl: nextPhoto }));
-        if (session) {
-          updateSession({ ...session, photoUrl: nextPhoto });
-          showToast('Profile photo updated');
-        }
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleSaveProfileDetails = (e) => {
-    e.preventDefault();
-    const updatedName = profileForm.name.trim() || session?.contact || 'Jaipur Foodie';
-    const updatedPhone = profileForm.phone.replace(/\D/g, '') || session?.phone || '';
-    const updatedEmail = profileForm.email.trim();
-    const nextSession = {
-      ...(session || { role: 'customer' }),
-      contact: updatedName,
-      fullName: updatedName,
-      phone: updatedPhone,
-      email: updatedEmail,
-      photoUrl: profileForm.photoUrl || session?.photoUrl || ''
-    };
-    updateSession(nextSession);
-    setIsEditingProfile(false);
-    showToast('Profile saved');
-  };
-
   return (
     <div
-      className={`${
+      className={`${isDarkTheme ? 'khaozi-dark ' : ''}${
         activeTab === 'map'
           ? 'fixed inset-0 h-[100dvh] w-screen overflow-hidden overscroll-none flex flex-col'
           : 'min-h-screen'
-      } bg-white text-black antialiased selection:bg-black selection:text-white`}
+      } bg-white text-black antialiased selection:bg-black selection:text-white transition-colors duration-300`}
       style={{ fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif" }}
     >
       <style>{`
@@ -1290,6 +1466,66 @@ export default function App() {
         }
         .khaozi-mono-tiles {
           filter: grayscale(100%) contrast(1.22) brightness(1.03);
+        }
+        .khaozi-dark .khaozi-mono-tiles {
+          filter: invert(100%) hue-rotate(180deg) grayscale(100%) contrast(1.15) brightness(0.88);
+        }
+        .khaozi-dark,
+        .khaozi-dark .bg-white {
+          background-color: #09090B !important;
+          color: #FAFAFA !important;
+        }
+        .khaozi-dark .bg-white\\/95 {
+          background-color: rgba(9, 9, 11, 0.94) !important;
+        }
+        .khaozi-dark .bg-\\[\\#F6F6F6\\] {
+          background-color: #18181B !important;
+          color: #FAFAFA !important;
+        }
+        .khaozi-dark .border-neutral-200,
+        .khaozi-dark .border-neutral-200\\/90,
+        .khaozi-dark .border-neutral-100 {
+          border-color: #27272A !important;
+        }
+        .khaozi-dark .divide-neutral-100 > :not([hidden]) ~ :not([hidden]) {
+          border-color: #27272A !important;
+        }
+        .khaozi-dark .text-black {
+          color: #FAFAFA !important;
+        }
+        .khaozi-dark .text-neutral-700,
+        .khaozi-dark .text-neutral-600 {
+          color: #A1A1AA !important;
+        }
+        .khaozi-dark .bg-black {
+          background-color: #FFFFFF !important;
+          color: #000000 !important;
+        }
+        .khaozi-dark .bg-black *,
+        .khaozi-dark button.bg-black,
+        .khaozi-dark button.bg-black *,
+        .khaozi-dark a.bg-black,
+        .khaozi-dark a.bg-black * {
+          color: #000000 !important;
+        }
+        .khaozi-dark .bg-black .text-white\\/70,
+        .khaozi-dark .bg-black .text-white\\/75 {
+          color: rgba(0, 0, 0, 0.7) !important;
+        }
+        .khaozi-dark .bg-black button.bg-white,
+        .khaozi-dark .bg-black button.bg-white * {
+          background-color: #000000 !important;
+          color: #FFFFFF !important;
+        }
+        .khaozi-dark .hover\\:border-black:hover {
+          border-color: #FFFFFF !important;
+        }
+        .khaozi-dark .hover\\:text-black:hover {
+          color: #FFFFFF !important;
+        }
+        .khaozi-dark .khaozi-spring-pill ~ button.text-white,
+        .khaozi-dark .khaozi-spring-pill ~ button.text-white * {
+          color: #000000 !important;
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -1314,12 +1550,11 @@ export default function App() {
           100% { transform: scale(1); }
         }
         @keyframes khaoziStackExpand {
-          0% { opacity: 0; transform: translateY(18px) scale(0.94); }
+          0% { opacity: 0; transform: translateY(18px) scale(0.95); }
           100% { opacity: 1; transform: translateY(0) scale(1); }
         }
-        @keyframes khaoziCropPillRise {
-          0% { opacity: 0; transform: translateY(-10px) scale(0.92); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
+        .khaozi-stack-expand {
+          animation: khaoziStackExpand 0.42s cubic-bezier(0.32, 0.72, 0, 1) forwards;
         }
         .khaozi-bell-ring {
           transform-origin: 50% 15%;
@@ -1327,12 +1562,6 @@ export default function App() {
         }
         .khaozi-badge-pop {
           animation: khaoziBadgePop 0.35s cubic-bezier(0.32, 0.72, 0, 1);
-        }
-        .khaozi-stack-expand {
-          animation: khaoziStackExpand 0.42s cubic-bezier(0.32, 0.72, 0, 1) forwards;
-        }
-        .khaozi-crop-pill-rise {
-          animation: khaoziCropPillRise 0.46s cubic-bezier(0.32, 0.72, 0, 1) forwards;
         }
       `}</style>
 
@@ -1349,54 +1578,49 @@ export default function App() {
         </div>
       )}
 
-      {/* POST-VISIT 2-MIN RATING NOTIFICATION CAPSULE */}
-      {ratingPromptBanner && !ratingModalVendor && (
-        <div className="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-[65] w-[92vw] max-w-md bg-black text-white border border-white/15 rounded-full p-2 pl-3.5 shadow-2xl flex items-center justify-between gap-2.5 khaozi-stack-expand">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img
-              src={ratingPromptBanner.photoUrl}
-              alt={ratingPromptBanner.name}
-              className="w-9 h-9 rounded-full object-cover shrink-0 border border-white/20"
-            />
-            <div className="min-w-0">
-              <p className="text-xs font-extrabold truncate">
-                Enjoyed {ratingPromptBanner.name}?
-              </p>
-              <p className="text-[11px] text-white/70 truncate">
-                Tap to rate your experience ★
-              </p>
-            </div>
+      {/* POST-VISIT RATING PROMPT CAPSULE (2.5 MIN AFTER ARRIVAL) */}
+      {ratingPromptBanner && (
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[65] w-[92vw] max-w-sm bg-black text-white rounded-full p-2 pl-4 shadow-2xl border border-white/15 flex items-center justify-between gap-2 khaozi-stack-expand">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold truncate">
+              {appLanguage === 'English'
+                ? `Enjoyed ${ratingPromptBanner.vendorName}?`
+                : `${ratingPromptBanner.vendorName} कैसा लगा?`}
+            </p>
+            <p className="text-[10px] text-white/70 truncate">
+              {appLanguage === 'English' ? 'Tap to rate your experience ★' : 'अनुभव रेट करने के लिए टैप करें ★'}
+            </p>
           </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => {
-                const target = ratingPromptBanner;
+                const targetId = ratingPromptBanner.vendorId;
                 setRatingPromptBanner(null);
-                setRatingModalVendorId(target.id);
+                setRatingModalVendorId(targetId);
                 setShowAllReviewsList(false);
                 setPopupReviewRating(0);
+                setPopupReviewTitle('');
+                setPopupReviewComment('');
                 setShowWriteReviewForm(false);
               }}
-              className="bg-white text-black hover:bg-neutral-200 text-[11px] font-extrabold px-3.5 py-2 rounded-full transition-transform active:scale-95"
+              className="bg-white text-black text-[11px] font-extrabold px-3.5 py-1.5 rounded-full active:scale-95 transition-transform"
             >
-              Rate ★
+              {appLanguage === 'English' ? 'Rate ★' : 'रेट करें ★'}
             </button>
             <button
               type="button"
               onClick={() => setRatingPromptBanner(null)}
-              className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80"
-              aria-label="Dismiss"
+              className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5 text-white" />
             </button>
           </div>
         </div>
       )}
 
       {/* ==================================================================== */}
-      {/* CRISP WHITE MINIMAL KHAOZI HEADER                                    */}
+      {/* CRISP MINIMAL KHAOZI HEADER                                          */}
       {/* ==================================================================== */}
       <header className="sticky top-0 z-40 shrink-0 bg-white/95 backdrop-blur-md text-black border-b border-neutral-200">
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
@@ -1410,10 +1634,13 @@ export default function App() {
                   setBellRingKey((k) => k + 1);
                   setIsSideDrawerOpen(true);
                 }}
-                className="w-9 h-9 rounded-full bg-white border border-neutral-200/90 hover:border-black text-black flex items-center justify-center transition-all duration-300 active:scale-95 shrink-0 khaozi-capsule-shadow"
+                className="relative w-9 h-9 rounded-full bg-white border border-neutral-200/90 hover:border-black text-black flex items-center justify-center transition-all duration-300 active:scale-95 shrink-0 khaozi-capsule-shadow"
                 title="Menu"
               >
                 <Menu className="w-4 h-4 text-black" />
+                {unreadNotifCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#EF4444] border-2 border-white" />
+                )}
               </button>
 
               <button
@@ -1453,7 +1680,7 @@ export default function App() {
             </nav>
           </div>
 
-          {/* RIGHT: CONTINUOUS DRIBBBLE SPRING-MORPHING SEARCH CAPSULE (NO CROSS) */}
+          {/* RIGHT: CONTINUOUS DRIBBBLE SPRING-MORPHING SEARCH CAPSULE (NO CROSS, CLICK OUTSIDE TO CLOSE) */}
           <div ref={searchWrapperRef} className="relative flex items-center justify-end h-9 shrink-0">
             <div
               onClick={() => {
@@ -1507,7 +1734,7 @@ export default function App() {
             >
               <div className="p-3 border-b border-neutral-100">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-2">
-                  Categories
+                  {appLanguage === 'English' ? 'Categories' : 'श्रेणियाँ'}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {FOOD_CATEGORIES.map((cat) => (
@@ -1523,7 +1750,7 @@ export default function App() {
                           : 'bg-[#F6F6F6] text-neutral-600 hover:text-black'
                       }`}
                     >
-                      {cat === 'All' ? 'All Food' : cat.split(' / ')[0]}
+                      {cat === 'All' ? t('all') : cat.split(' / ')[0]}
                     </button>
                   ))}
                 </div>
@@ -1599,7 +1826,7 @@ export default function App() {
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold bg-white border border-neutral-200/90 hover:border-black text-black khaozi-capsule-shadow transition-all duration-300 active:scale-95"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>Filter</span>
+                <span>{t('filter')}</span>
               </button>
 
               {/* Dribbble 3-Option Sliding Capsule: All | Veg | Non-Veg */}
@@ -1613,6 +1840,8 @@ export default function App() {
                         ? '#16A34A'
                         : dietFilter === 'nonveg'
                         ? '#DC2626'
+                        : isDarkTheme
+                        ? '#FFFFFF'
                         : '#000000',
                     transform: `translateX(${
                       dietFilter === 'veg' ? 100 : dietFilter === 'nonveg' ? 200 : 0
@@ -1620,18 +1849,22 @@ export default function App() {
                   }}
                 />
                 {[
-                  { id: 'everything', label: 'All' },
-                  { id: 'veg', label: 'Veg' },
-                  { id: 'nonveg', label: 'Non-Veg' }
+                  { id: 'everything', label: t('all') },
+                  { id: 'veg', label: t('veg') },
+                  { id: 'nonveg', label: t('nonVeg') }
                 ].map((opt) => {
                   const isActive = dietFilter === opt.id;
+                  const activeTextClass =
+                    isActive && opt.id === 'everything' && isDarkTheme
+                      ? 'text-black'
+                      : isActive
+                      ? 'text-white'
+                      : 'text-neutral-400 hover:text-black';
                   return (
                     <button
                       key={opt.id}
                       onClick={() => setDietFilter(opt.id)}
-                      className={`relative z-10 px-3.5 py-1 rounded-full transition-colors duration-300 whitespace-nowrap ${
-                        isActive ? 'text-white' : 'text-neutral-400 hover:text-black'
-                      }`}
+                      className={`relative z-10 px-3.5 py-1 rounded-full transition-colors duration-300 whitespace-nowrap ${activeTextClass}`}
                     >
                       {opt.label}
                     </button>
@@ -1654,7 +1887,7 @@ export default function App() {
                   onClick={() => setOpenOnlyFilter(false)}
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-black text-white khaozi-capsule-shadow transition-all duration-300 active:scale-95"
                 >
-                  <span>Open now</span>
+                  <span>{t('open')}</span>
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -1663,7 +1896,7 @@ export default function App() {
                 <div className="absolute left-0 top-12 w-72 sm:w-80 bg-white border border-neutral-200 rounded-2xl p-4 khaozi-capsule-shadow z-30 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
-                      Filter Stalls
+                      {t('filter')}
                     </span>
                     <button
                       onClick={() => setIsFilterMenuOpen(false)}
@@ -1682,7 +1915,7 @@ export default function App() {
                           : 'bg-[#F6F6F6] text-neutral-600 hover:text-black'
                       }`}
                     >
-                      Open now only
+                      {t('open')}
                     </button>
                   </div>
 
@@ -1700,7 +1933,7 @@ export default function App() {
                             : 'bg-[#F6F6F6] text-neutral-600 hover:text-black'
                         }`}
                       >
-                        {cat === 'All' ? 'All Food' : cat.split(' / ')[0]}
+                        {cat === 'All' ? t('all') : cat.split(' / ')[0]}
                       </button>
                     ))}
                   </div>
@@ -1712,7 +1945,9 @@ export default function App() {
           {/* CLEAN STALL GRID */}
           {processedVendors.length === 0 ? (
             <div className="border border-neutral-200 rounded-2xl p-10 text-center space-y-3">
-              <p className="text-sm font-semibold text-black">No stalls found.</p>
+              <p className="text-sm font-semibold text-black">
+                {appLanguage === 'English' ? 'No stalls found.' : 'कोई स्टॉल नहीं मिला।'}
+              </p>
               <button
                 onClick={() => {
                   setSelectedCategory('All');
@@ -1723,7 +1958,7 @@ export default function App() {
                 }}
                 className="bg-black text-white text-xs font-semibold px-4 py-2.5 rounded-lg"
               >
-                Reset
+                {appLanguage === 'English' ? 'Reset' : 'रीसेट करें'}
               </button>
             </div>
           ) : (
@@ -1748,7 +1983,7 @@ export default function App() {
                           className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
                         />
                         <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full text-[11px] font-semibold text-black khaozi-capsule-shadow">
-                          <span>{isOnline ? 'Open' : 'Offline'}</span>
+                          <span>{isOnline ? t('open') : t('offline')}</span>
                         </div>
                         <button
                           type="button"
@@ -1776,7 +2011,7 @@ export default function App() {
                         <p className="text-xs text-neutral-600 line-clamp-1">{v.landmark}</p>
                         {v.distanceKm !== null && (
                           <p className="text-xs text-neutral-500 pt-0.5">
-                            {v.distanceKm.toFixed(1)} km away
+                            {v.distanceKm.toFixed(1)} {appLanguage === 'English' ? 'km away' : 'किमी दूर'}
                           </p>
                         )}
                       </div>
@@ -1791,7 +2026,7 @@ export default function App() {
                         }}
                         className="text-xs font-semibold text-neutral-700 hover:text-black"
                       >
-                        Menu ({(v.menu || []).length})
+                        {t('menu')} ({(v.menu || []).length})
                       </button>
 
                       <button
@@ -1814,50 +2049,48 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
-      {/* VIEW 2: FULL-SCREEN LIVE MAP (DEFAULT HOME SCREEN)                   */}
+      {/* VIEW 2: FULL-SCREEN LIVE MAP + IN-APP NAVIGATION HUD                 */}
       {/* ==================================================================== */}
       {activeTab === 'map' && (
         <div className="relative flex-1 min-h-0 w-full overflow-hidden overscroll-none bg-neutral-100">
           <div ref={mapContainerRef} className="w-full h-full z-0" />
 
-          {/* In-App Live Route Navigation Bar */}
-          {activeRouteVendorId && (() => {
-            const routeVendor = vendors.find((v) => v.id === activeRouteVendorId);
-            if (!routeVendor) return null;
-            const distKm = calculateDistanceKm(
-              userLocation.lat,
-              userLocation.lng,
-              routeVendor.lat,
-              routeVendor.lng
-            );
-            const walkMins = Math.max(2, Math.round(distKm * 12));
-            return (
-              <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 w-[92vw] max-w-md bg-black text-white rounded-full p-2 pl-4 shadow-2xl border border-white/15 flex items-center justify-between gap-2.5 khaozi-stack-expand">
-                <div
-                  onClick={() => {
-                    setSelectedVendorId(routeVendor.id);
-                    setActiveSheetTab('overview');
-                  }}
-                  className="min-w-0 flex-1 cursor-pointer"
-                >
-                  <p className="text-xs font-extrabold truncate">{routeVendor.name}</p>
-                  <p className="text-[11px] text-white/75 truncate">
-                    {distKm.toFixed(1)} km • ~{walkMins} min away • {routeVendor.landmark}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveRouteVendorId(null);
-                    showToast('Route ended');
-                  }}
-                  className="bg-white text-black hover:bg-neutral-200 text-[11px] font-extrabold px-3.5 py-2 rounded-full shrink-0 active:scale-95 transition-transform"
-                >
-                  End Route
-                </button>
+          {/* Active In-App Navigation Pill (Zero External Google Maps) */}
+          {activeRouteVendor && (
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-20 w-[92vw] max-w-md bg-black text-white rounded-full p-2 pl-4 shadow-2xl border border-white/15 flex items-center justify-between gap-2 khaozi-stack-expand">
+              <div className="min-w-0">
+                <p className="text-xs font-extrabold truncate">{activeRouteVendor.name}</p>
+                <p className="text-[11px] text-white/75 truncate">
+                  {calculateDistanceKm(
+                    userLocation.lat,
+                    userLocation.lng,
+                    activeRouteVendor.lat,
+                    activeRouteVendor.lng
+                  ).toFixed(1)}{' '}
+                  km •{' '}
+                  {Math.max(
+                    2,
+                    Math.round(
+                      calculateDistanceKm(
+                        userLocation.lat,
+                        userLocation.lng,
+                        activeRouteVendor.lat,
+                        activeRouteVendor.lng
+                      ) * 12
+                    )
+                  )}{' '}
+                  {appLanguage === 'English' ? 'min walk' : 'मिनट पैदल'}
+                </p>
               </div>
-            );
-          })()}
+              <button
+                type="button"
+                onClick={() => setActiveRouteVendorId(null)}
+                className="bg-white text-black text-[11px] font-bold px-3.5 py-1.5 rounded-full shrink-0 active:scale-95 transition-transform"
+              >
+                {appLanguage === 'English' ? 'Stop Route' : 'रास्ता बंद करें'}
+              </button>
+            </div>
+          )}
 
           {/* Bottom-Right Single GPS Button */}
           <div className="absolute bottom-6 right-5 z-20">
@@ -1873,7 +2106,7 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
-      {/* THREE-LINES SLIDE DRAWER (PROFILE, SETTINGS — SPRING PHYSICS)        */}
+      {/* THREE-LINES SLIDE DRAWER (PROFILE & SETTINGS — SPRING PHYSICS)       */}
       {/* ==================================================================== */}
       <div
         className={`fixed inset-0 z-50 transition-opacity duration-300 ${
@@ -1894,7 +2127,7 @@ export default function App() {
             transform: isSideDrawerOpen ? 'translateX(0%)' : 'translateX(-105%)'
           }}
         >
-          <div className="space-y-5 relative">
+          <div className="space-y-4 relative overflow-y-auto no-scrollbar pb-4">
             <div className="flex items-center justify-between">
               <span className="text-lg font-extrabold tracking-tight">KHAOZI</span>
 
@@ -1932,20 +2165,13 @@ export default function App() {
                   style={{ transitionTimingFunction: 'cubic-bezier(0.32, 0.72, 0, 1)' }}
                 >
                   <div className="flex items-center justify-between px-1 pb-2.5 border-b border-neutral-100">
-                    <span className="text-xs font-bold text-black">Notifications</span>
+                    <span className="text-xs font-bold text-black">{t('notifications')}</span>
                     <div className="flex items-center gap-2">
                       {activeVisitTracking && (
                         <button
-                          type="button"
-                          onClick={() => {
-                            const v = vendors.find((item) => item.id === activeVisitTracking.vendorId);
-                            if (v) {
-                              setIsNotifOpen(false);
-                              setIsSideDrawerOpen(false);
-                              triggerPostVisitRatingNotification(v);
-                            }
-                          }}
-                          className="text-[10px] font-bold bg-black text-white px-2.5 py-1 rounded-full"
+                          onClick={() => triggerPostVisitRatingNotification(activeVisitTracking)}
+                          className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black text-white"
+                          title="Simulate 2-3 min post-eat notification"
                         >
                           Test 2m Rate
                         </button>
@@ -1957,7 +2183,7 @@ export default function App() {
                           }
                           className="text-[11px] font-semibold text-neutral-400 hover:text-black transition-colors"
                         >
-                          Mark all read
+                          {t('markAllRead')}
                         </button>
                       )}
                     </div>
@@ -1973,11 +2199,12 @@ export default function App() {
                           );
                           setIsNotifOpen(false);
                           setIsSideDrawerOpen(false);
-                          if (item.actionType === 'rate' && item.vendorId) {
-                            setRatingPromptBanner(null);
+                          if (item.openRatingModal && item.vendorId) {
                             setRatingModalVendorId(item.vendorId);
                             setShowAllReviewsList(false);
                             setPopupReviewRating(0);
+                            setPopupReviewTitle('');
+                            setPopupReviewComment('');
                             setShowWriteReviewForm(false);
                           } else if (item.vendorId) {
                             setActiveTab('map');
@@ -2008,59 +2235,61 @@ export default function App() {
               </div>
             </div>
 
-            {/* Dribbble Vertical Spring-Sliding Capsule Menu: Profile | Settings */}
-            <div className="relative flex flex-col bg-white border border-neutral-200/90 rounded-3xl p-1.5 khaozi-capsule-shadow text-xs font-semibold">
+            {/* Dribbble 2-Option Spring Capsule: Profile | Settings */}
+            <div className="relative grid grid-cols-2 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow text-xs font-semibold">
               <div
-                className="khaozi-spring-pill absolute left-1.5 right-1.5 top-1.5 rounded-full bg-black pointer-events-none"
+                className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
                 style={{
-                  height: 'calc((100% - 12px) / 2)',
-                  transform: `translateY(${drawerSection === 'settings' ? 100 : 0}%)`
+                  width: 'calc((100% - 8px) / 2)',
+                  transform: `translateX(${drawerSection === 'settings' ? 100 : 0}%)`
                 }}
               />
               {[
-                { id: 'profile', label: 'Profile', icon: User },
-                { id: 'settings', label: 'Settings', icon: Settings }
+                { id: 'profile', label: t('profile'), icon: User },
+                { id: 'settings', label: t('settings'), icon: Settings }
               ].map((tab) => {
                 const IconComp = tab.icon;
                 const isSelected = drawerSection === tab.id;
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => setDrawerSection(tab.id)}
-                    className={`relative z-10 flex items-center gap-3 px-4 py-3 rounded-full text-left transition-colors duration-300 ${
+                    onClick={() => {
+                      setDrawerSection(tab.id);
+                      setActiveLegalSheet(null);
+                    }}
+                    className={`relative z-10 flex items-center justify-center gap-2 py-2.5 rounded-full transition-colors duration-300 ${
                       isSelected ? 'text-white' : 'text-neutral-500 hover:text-black'
                     }`}
                   >
-                    <IconComp className="w-4 h-4 shrink-0" />
+                    <IconComp className="w-3.5 h-3.5 shrink-0" />
                     <span>{tab.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Drawer Tab Content */}
+            {/* PROFILE SECTION: PHOTO, NAME, PHONE NUMBER, EMAIL */}
             {drawerSection === 'profile' && (
-              <div className="space-y-3 text-xs pt-1 max-h-[55vh] overflow-y-auto no-scrollbar">
+              <div className="space-y-3 text-xs pt-1">
                 {session ? (
-                  isEditingProfile ? (
-                    <form
-                      onSubmit={handleSaveProfileDetails}
-                      className="p-4 rounded-2xl bg-[#F6F6F6] space-y-2.5"
-                    >
-                      <div className="flex items-center gap-3 pb-1">
-                        <div className="w-12 h-12 rounded-full bg-black text-white overflow-hidden flex items-center justify-center font-bold text-sm shrink-0">
-                          {profileForm.photoUrl || session.photoUrl ? (
+                  <>
+                    <div className="p-4 rounded-3xl bg-[#F6F6F6] space-y-3">
+                      <div className="flex items-center gap-3">
+                        <label className="relative w-14 h-14 rounded-full bg-black text-white flex items-center justify-center overflow-hidden shrink-0 cursor-pointer khaozi-capsule-shadow">
+                          {session.photoUrl ? (
                             <img
-                              src={profileForm.photoUrl || session.photoUrl}
-                              alt="Profile"
+                              src={session.photoUrl}
+                              alt={session.contact}
                               className="w-full h-full object-cover"
                             />
                           ) : (
-                            (profileForm.name || session.contact || 'K')[0].toUpperCase()
+                            <span className="text-base font-extrabold">
+                              {(session.contact || 'K').charAt(0).toUpperCase()}
+                            </span>
                           )}
-                        </div>
-                        <label className="px-3.5 py-1.5 rounded-full bg-white border border-neutral-200 font-semibold text-black cursor-pointer hover:border-black transition-colors">
-                          <span>Change Photo</span>
+                          <span className="absolute bottom-0 inset-x-0 bg-black/75 py-0.5 flex items-center justify-center">
+                            <Camera className="w-3 h-3 text-white" />
+                          </span>
                           <input
                             type="file"
                             accept="image/*"
@@ -2068,138 +2297,115 @@ export default function App() {
                             className="hidden"
                           />
                         </label>
-                      </div>
 
-                      <input
-                        type="text"
-                        required
-                        placeholder="Full Name"
-                        value={profileForm.name}
-                        onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                        className="w-full p-2.5 bg-white rounded-xl font-medium text-black border border-neutral-200 outline-none"
-                      />
-                      <input
-                        type="tel"
-                        maxLength={10}
-                        placeholder="Phone Number"
-                        value={profileForm.phone}
-                        onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                        className="w-full p-2.5 bg-white rounded-xl font-medium text-black border border-neutral-200 outline-none"
-                      />
-                      <input
-                        type="email"
-                        placeholder="Email Address"
-                        value={profileForm.email}
-                        onChange={(e) => setProfileForm({ ...profileForm, email: e.target.value })}
-                        className="w-full p-2.5 bg-white rounded-xl font-medium text-black border border-neutral-200 outline-none"
-                      />
-
-                      <div className="grid grid-cols-2 gap-2 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => setIsEditingProfile(false)}
-                          className="w-full bg-white border border-neutral-200 text-black font-semibold py-2.5 rounded-full"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="submit"
-                          className="w-full bg-black text-white font-semibold py-2.5 rounded-full khaozi-capsule-shadow"
-                        >
-                          Save
-                        </button>
-                      </div>
-                    </form>
-                  ) : (
-                    <>
-                      <div className="p-4 rounded-2xl bg-[#F6F6F6] space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <label
-                              className="relative w-12 h-12 rounded-full bg-black text-white overflow-hidden flex items-center justify-center font-extrabold text-base shrink-0 cursor-pointer group"
-                              title="Tap to upload profile photo"
-                            >
-                              {session.photoUrl ? (
-                                <img
-                                  src={session.photoUrl}
-                                  alt={session.contact}
-                                  className="w-full h-full object-cover"
-                                />
-                              ) : (
-                                (session.contact || 'K')[0].toUpperCase()
-                              )}
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={handleProfilePhotoUpload}
-                                className="hidden"
-                              />
-                            </label>
-                            <div className="min-w-0">
-                              <p className="font-extrabold text-sm text-black truncate">
-                                {session.fullName || session.contact}
-                              </p>
-                              <p className="text-[11px] text-neutral-500">
-                                {session.role === 'vendor' ? 'Shopkeeper' : 'Customer'}
-                              </p>
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setProfileForm({
-                                name: session.fullName || session.contact || '',
-                                phone: session.phone || '',
-                                email: session.email || '',
-                                photoUrl: session.photoUrl || ''
-                              });
-                              setIsEditingProfile(true);
-                            }}
-                            className="px-3 py-1.5 rounded-full bg-white border border-neutral-200 hover:border-black text-[11px] font-semibold text-black shrink-0"
-                          >
-                            Edit
-                          </button>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-extrabold text-sm text-black truncate">
+                            {session.fullName || session.contact}
+                          </p>
+                          <p className="text-[11px] text-neutral-500">
+                            {session.role === 'vendor' ? 'Shopkeeper' : 'Customer'}
+                          </p>
                         </div>
+                      </div>
 
-                        <div className="space-y-1.5 pt-2 border-t border-neutral-200/70 text-[11px]">
+                      {!isEditingProfile ? (
+                        <div className="space-y-2 pt-2 border-t border-neutral-200/80">
                           <div className="flex items-center justify-between">
-                            <span className="text-neutral-400 font-semibold">Name</span>
+                            <span className="text-neutral-400">Name</span>
                             <span className="font-semibold text-black">
                               {session.fullName || session.contact}
                             </span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-neutral-400 font-semibold">Phone</span>
+                            <span className="text-neutral-400">Phone</span>
                             <span className="font-semibold text-black">
                               {session.phone ? `+91 ${session.phone}` : 'Not added'}
                             </span>
                           </div>
                           <div className="flex items-center justify-between">
-                            <span className="text-neutral-400 font-semibold">Email</span>
-                            <span className="font-semibold text-black truncate max-w-[165px]">
+                            <span className="text-neutral-400">Email</span>
+                            <span className="font-semibold text-black truncate max-w-[155px]">
                               {session.email || 'Add email'}
                             </span>
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProfileNameInput(session.fullName || session.contact || '');
+                              setProfilePhoneInput(session.phone || '');
+                              setProfileEmailInput(session.email || '');
+                              setIsEditingProfile(true);
+                            }}
+                            className="w-full mt-2 py-2.5 rounded-full bg-white border border-neutral-200 hover:border-black font-semibold text-black transition-colors"
+                          >
+                            {t('editProfile')}
+                          </button>
                         </div>
-                      </div>
+                      ) : (
+                        <form
+                          onSubmit={handleSaveProfileDetails}
+                          className="space-y-2 pt-2 border-t border-neutral-200/80"
+                        >
+                          <input
+                            type="text"
+                            placeholder="Full Name"
+                            value={profileNameInput}
+                            onChange={(e) => setProfileNameInput(e.target.value)}
+                            className="w-full p-2.5 rounded-xl bg-white border border-neutral-200 outline-none"
+                          />
+                          <input
+                            type="tel"
+                            maxLength={10}
+                            placeholder="Phone Number"
+                            value={profilePhoneInput}
+                            onChange={(e) => setProfilePhoneInput(e.target.value)}
+                            className="w-full p-2.5 rounded-xl bg-white border border-neutral-200 outline-none"
+                          />
+                          <input
+                            type="email"
+                            placeholder="Email Address"
+                            value={profileEmailInput}
+                            onChange={(e) => setProfileEmailInput(e.target.value)}
+                            className="w-full p-2.5 rounded-xl bg-white border border-neutral-200 outline-none"
+                          />
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setIsEditingProfile(false)}
+                              className="flex-1 py-2 rounded-full bg-white border border-neutral-200 font-semibold"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              className="flex-1 py-2 rounded-full bg-black text-white font-semibold"
+                            >
+                              {t('saveProfile')}
+                            </button>
+                          </div>
+                        </form>
+                      )}
+                    </div>
 
-                      <button
-                        onClick={() => {
-                          setIsSideDrawerOpen(false);
-                          handleLogout();
-                          setRoleModalView('customer_login');
-                          setShowRoleModal(true);
-                        }}
-                        className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
-                      >
-                        Log out
-                      </button>
-                    </>
-                  )
+                    <button
+                      onClick={() => {
+                        setIsSideDrawerOpen(false);
+                        handleLogout();
+                        setRoleModalView('customer_login');
+                        setShowRoleModal(true);
+                      }}
+                      className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                    >
+                      {t('logOut')}
+                    </button>
+                  </>
                 ) : (
-                  <div className="p-4 rounded-2xl bg-[#F6F6F6] space-y-3">
-                    <p className="text-neutral-600">Sign in to manage your profile, photo, and saved carts.</p>
+                  <div className="p-4 rounded-3xl bg-[#F6F6F6] space-y-3">
+                    <p className="text-neutral-600">
+                      {appLanguage === 'English'
+                        ? 'Sign in to manage your profile, saved stalls, or cart.'
+                        : 'अपनी प्रोफ़ाइल और सेव्ड स्टॉल देखने के लिए साइन इन करें।'}
+                    </p>
                     <button
                       onClick={() => {
                         setIsSideDrawerOpen(false);
@@ -2208,172 +2414,278 @@ export default function App() {
                       }}
                       className="w-full bg-black text-white font-semibold py-3 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
                     >
-                      Sign in
+                      {t('signIn')}
                     </button>
                   </div>
                 )}
               </div>
             )}
 
+            {/* SETTINGS SECTION: LANGUAGE, THEME (3-WAY), LOGIN & SECURITY (2FA + PASSWORD), HELP & SUPPORT, TERMS, PRIVACY, VERSION 0.1 */}
             {drawerSection === 'settings' && (
-              <div className="space-y-2 text-xs pt-1 max-h-[55vh] overflow-y-auto no-scrollbar pr-0.5">
-                {/* Language */}
-                <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-black">Language</p>
-                    <p className="text-neutral-500 text-[11px]">{appLanguage}</p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      const nextLang = appLanguage === 'English' ? 'हिन्दी' : 'English';
-                      setAppLanguage(nextLang);
-                      showToast(`Language: ${nextLang}`);
-                    }}
-                    className="px-3.5 py-1.5 rounded-full bg-black text-white font-semibold active:scale-95 transition-transform"
-                  >
-                    {appLanguage === 'English' ? 'EN' : 'HI'}
-                  </button>
-                </div>
+              <div className="space-y-2.5 text-xs pt-1">
+                {activeLegalSheet === 'security' ? (
+                  <div className="p-4 rounded-3xl bg-[#F6F6F6] space-y-3.5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveLegalSheet(null)}
+                      className="inline-flex items-center gap-1 font-bold text-black"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      <span>{t('loginSecurity')}</span>
+                    </button>
 
-                {/* Theme */}
-                <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-black">Theme</p>
-                    <p className="text-neutral-500 text-[11px]">{appTheme} Monochrome</p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      const nextTheme = appTheme === 'Light' ? 'Auto' : 'Light';
-                      setAppTheme(nextTheme);
-                      showToast(`Theme: ${nextTheme}`);
-                    }}
-                    className="px-3.5 py-1.5 rounded-full bg-white text-black font-semibold border border-neutral-200 active:scale-95 transition-transform"
-                  >
-                    {appTheme}
-                  </button>
-                </div>
+                    {/* Two-Factor Authentication On/Off */}
+                    <div className="p-3 rounded-2xl bg-white border border-neutral-200 flex items-center justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-black">
+                          {appLanguage === 'English'
+                            ? 'Two-Factor Authentication'
+                            : 'टू-फ़ैक्टर ऑथेंटिकेशन (2FA)'}
+                        </p>
+                        <p className="text-[11px] text-neutral-500">
+                          {appLanguage === 'English'
+                            ? 'OTP verification on every login'
+                            : 'हर लॉगिन पर OTP सुरक्षा'}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIs2FAEnabled((prev) => !prev);
+                          showToast(
+                            !is2FAEnabled ? '2FA Enabled' : '2FA Disabled'
+                          );
+                        }}
+                        className={`px-3.5 py-1.5 rounded-full font-bold transition-all ${
+                          is2FAEnabled
+                            ? 'bg-black text-white'
+                            : 'bg-[#F6F6F6] text-neutral-500 border border-neutral-200'
+                        }`}
+                      >
+                        {is2FAEnabled ? 'ON' : 'OFF'}
+                      </button>
+                    </div>
 
-                {/* Auto-locate GPS */}
-                <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
-                  <div>
-                    <p className="font-semibold text-black">Auto-locate GPS</p>
-                    <p className="text-neutral-500 text-[11px]">Center map on open</p>
-                  </div>
-                  <button
-                    onClick={() => setAutoLocateOnOpen(!autoLocateOnOpen)}
-                    className={`px-3.5 py-1.5 rounded-full font-semibold transition-all duration-300 ${
-                      autoLocateOnOpen
-                        ? 'bg-black text-white'
-                        : 'bg-white text-neutral-500 border border-neutral-200'
-                    }`}
-                  >
-                    {autoLocateOnOpen ? 'On' : 'Off'}
-                  </button>
-                </div>
+                    {/* Password Reset / Forgot Password */}
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!securityPasswordInput.trim() || securityPasswordInput.length < 4) {
+                          showToast('Enter a new password (min 4 chars)', 'error');
+                          return;
+                        }
+                        if (securityPasswordInput !== securityConfirmInput) {
+                          showToast('Passwords do not match', 'error');
+                          return;
+                        }
+                        setSecurityPasswordInput('');
+                        setSecurityConfirmInput('');
+                        setForgotOtpSent('');
+                        setForgotOtpInput('');
+                        showToast(
+                          appLanguage === 'English'
+                            ? 'Password updated successfully'
+                            : 'पासवर्ड सफलतापूर्वक बदल गया'
+                        );
+                      }}
+                      className="p-3 rounded-2xl bg-white border border-neutral-200 space-y-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <p className="font-bold text-black">
+                          {appLanguage === 'English'
+                            ? 'Reset / Forgot Password'
+                            : 'पासवर्ड रीसेट / भूल गए'}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const code = String(Math.floor(1000 + Math.random() * 9000));
+                            setForgotOtpSent(code);
+                            setForgotOtpInput(code);
+                            showToast(`Reset OTP sent: ${code}`);
+                          }}
+                          className="text-[11px] font-bold underline text-black"
+                        >
+                          {appLanguage === 'English' ? 'Forgot? Send OTP' : 'OTP भेजें'}
+                        </button>
+                      </div>
 
-                {/* Login & Security */}
-                <button
-                  onClick={() => {
-                    setIsSideDrawerOpen(false);
-                    setRoleModalView('customer_login');
-                    setShowRoleModal(true);
-                  }}
-                  className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] hover:bg-neutral-200/70 flex items-center justify-between text-left transition-colors"
-                >
-                  <div>
-                    <p className="font-semibold text-black">Login &amp; Security</p>
-                    <p className="text-neutral-500 text-[11px]">
-                      {session ? `Verified • +91 ${session.phone}` : 'OTP & account access'}
+                      {forgotOtpSent && (
+                        <input
+                          type="text"
+                          maxLength={4}
+                          placeholder={`OTP (${forgotOtpSent})`}
+                          value={forgotOtpInput}
+                          onChange={(e) => setForgotOtpInput(e.target.value)}
+                          className="w-full p-2.5 rounded-xl bg-[#F6F6F6] font-bold text-center outline-none"
+                        />
+                      )}
+
+                      <input
+                        type="password"
+                        placeholder={appLanguage === 'English' ? 'New Password' : 'नया पासवर्ड'}
+                        value={securityPasswordInput}
+                        onChange={(e) => setSecurityPasswordInput(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-[#F6F6F6] outline-none"
+                      />
+                      <input
+                        type="password"
+                        placeholder={
+                          appLanguage === 'English' ? 'Confirm Password' : 'पासवर्ड की पुष्टि करें'
+                        }
+                        value={securityConfirmInput}
+                        onChange={(e) => setSecurityConfirmInput(e.target.value)}
+                        className="w-full p-2.5 rounded-xl bg-[#F6F6F6] outline-none"
+                      />
+                      <button
+                        type="submit"
+                        className="w-full bg-black text-white font-semibold py-2.5 rounded-full active:scale-95 transition-transform"
+                      >
+                        {appLanguage === 'English' ? 'Update Password' : 'पासवर्ड अपडेट करें'}
+                      </button>
+                    </form>
+                  </div>
+                ) : activeLegalSheet === 'terms' || activeLegalSheet === 'privacy' ? (
+                  <div className="p-4 rounded-3xl bg-[#F6F6F6] space-y-3">
+                    <div className="flex items-center justify-between">
+                      <p className="font-bold text-black">
+                        {activeLegalSheet === 'terms' ? t('terms') : t('privacy')}
+                      </p>
+                      <button
+                        onClick={() => setActiveLegalSheet(null)}
+                        className="text-neutral-400 hover:text-black"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <p className="text-neutral-600 leading-relaxed text-[11px]">
+                      {activeLegalSheet === 'terms'
+                        ? 'KHAOZI connects food lovers with live moving street-food vendors. Vendor locations and menu prices are updated directly by stall owners.'
+                        : 'Your live GPS coordinates are used strictly to show nearby street carts and are never sold or shared with third parties.'}
                     </p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-neutral-400" />
-                </button>
-
-                {/* Help & Support (Moved inside Settings) */}
-                <a
-                  href="https://wa.me/919876543210?text=Hi%20KHAOZI%20Help%20%26%20Support"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] hover:bg-neutral-200/70 flex items-center justify-between text-left transition-colors"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <HelpCircle className="w-4 h-4 text-black shrink-0" />
-                    <div>
-                      <p className="font-semibold text-black">Help &amp; Support</p>
-                      <p className="text-neutral-500 text-[11px]">Chat on WhatsApp &amp; FAQs</p>
+                ) : (
+                  <>
+                    {/* Language */}
+                    <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <Globe className="w-4 h-4 text-black" />
+                        <span className="font-semibold text-black">{t('language')}</span>
+                      </div>
+                      <button
+                        onClick={() => {
+                          const nextLang = appLanguage === 'English' ? 'Hindi' : 'English';
+                          setAppLanguage(nextLang);
+                          showToast(nextLang === 'Hindi' ? 'भाषा: हिन्दी' : 'Language: English');
+                        }}
+                        className="px-3 py-1 rounded-full bg-white border border-neutral-200 font-semibold text-black"
+                      >
+                        {appLanguage === 'English' ? 'English' : 'हिन्दी'}
+                      </button>
                     </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-neutral-400" />
-                </a>
 
-                {/* Terms & Conditions */}
-                <button
-                  onClick={() => setActiveLegalDoc('terms')}
-                  className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] hover:bg-neutral-200/70 flex items-center justify-between text-left transition-colors"
-                >
-                  <span className="font-semibold text-black">Terms &amp; Conditions</span>
-                  <ChevronRight className="w-4 h-4 text-neutral-400" />
-                </button>
+                    {/* Theme: 3 Options (Light | Dark | System) */}
+                    <div className="p-3.5 rounded-2xl bg-[#F6F6F6] space-y-2">
+                      <div className="flex items-center gap-2.5">
+                        <Sun className="w-4 h-4 text-black" />
+                        <span className="font-semibold text-black">{t('theme')}</span>
+                      </div>
+                      <div className="relative grid grid-cols-3 bg-white border border-neutral-200/90 rounded-full p-1 khaozi-capsule-shadow text-[11px] font-semibold">
+                        <div
+                          className="khaozi-spring-pill absolute top-1 bottom-1 left-1 rounded-full bg-black pointer-events-none"
+                          style={{
+                            width: 'calc((100% - 8px) / 3)',
+                            transform: `translateX(${
+                              appTheme === 'Dark' ? 100 : appTheme === 'System' ? 200 : 0
+                            }%)`
+                          }}
+                        />
+                        {[
+                          { id: 'Light', label: t('light') },
+                          { id: 'Dark', label: t('dark') },
+                          { id: 'System', label: t('system') }
+                        ].map((mode) => (
+                          <button
+                            key={mode.id}
+                            type="button"
+                            onClick={() => {
+                              setAppTheme(mode.id);
+                              showToast(`Theme: ${mode.label}`);
+                            }}
+                            className={`relative z-10 py-1 rounded-full transition-colors duration-300 ${
+                              appTheme === mode.id
+                                ? 'text-white'
+                                : 'text-neutral-500 hover:text-black'
+                            }`}
+                          >
+                            {mode.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
-                {/* Privacy Policy */}
-                <button
-                  onClick={() => setActiveLegalDoc('privacy')}
-                  className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] hover:bg-neutral-200/70 flex items-center justify-between text-left transition-colors"
-                >
-                  <span className="font-semibold text-black">Privacy Policy</span>
-                  <ChevronRight className="w-4 h-4 text-neutral-400" />
-                </button>
+                    {/* Login & Security */}
+                    <button
+                      onClick={() => setActiveLegalSheet('security')}
+                      className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between text-left hover:bg-neutral-200/70 transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Shield className="w-4 h-4 text-black" />
+                        <span className="font-semibold text-black">{t('loginSecurity')}</span>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-neutral-400" />
+                    </button>
 
-                {/* Version 0.1 */}
-                <div className="p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between">
-                  <span className="font-semibold text-black">App Version</span>
-                  <span className="px-3 py-1 rounded-full bg-white text-black font-bold border border-neutral-200 text-[11px]">
-                    Version 0.1
-                  </span>
-                </div>
+                    {/* Help & Support */}
+                    <a
+                      href="https://wa.me/919876543210?text=Hi%20KHAOZI%20Support"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between text-left hover:bg-neutral-200/70 transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <HelpCircle className="w-4 h-4 text-black" />
+                        <span className="font-semibold text-black">{t('helpSupport')}</span>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-neutral-400" />
+                    </a>
+
+                    {/* Terms & Conditions */}
+                    <button
+                      onClick={() => setActiveLegalSheet('terms')}
+                      className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between text-left hover:bg-neutral-200/70 transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <FileText className="w-4 h-4 text-black" />
+                        <span className="font-semibold text-black">{t('terms')}</span>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-neutral-400" />
+                    </button>
+
+                    {/* Privacy Policy */}
+                    <button
+                      onClick={() => setActiveLegalSheet('privacy')}
+                      className="w-full p-3.5 rounded-2xl bg-[#F6F6F6] flex items-center justify-between text-left hover:bg-neutral-200/70 transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <Lock className="w-4 h-4 text-black" />
+                        <span className="font-semibold text-black">{t('privacy')}</span>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-neutral-400" />
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </div>
 
-          <p className="text-[11px] text-neutral-400">KHAOZI • Version 0.1</p>
+          <div className="flex items-center justify-between text-[11px] text-neutral-400 pt-2 border-t border-neutral-100">
+            <span>KHAOZI</span>
+            <span className="font-semibold">{t('version')}</span>
+          </div>
         </aside>
       </div>
-
-      {/* LEGAL DOC MODAL (TERMS & CONDITIONS / PRIVACY POLICY) */}
-      {activeLegalDoc && (
-        <div
-          onClick={() => setActiveLegalDoc(null)}
-          className="fixed inset-0 z-[75] bg-black/60 flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white w-full max-w-md rounded-3xl p-6 space-y-4 shadow-2xl text-xs"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-extrabold text-black">
-                {activeLegalDoc === 'terms' ? 'Terms & Conditions' : 'Privacy Policy'}
-              </h3>
-              <button
-                onClick={() => setActiveLegalDoc(null)}
-                className="w-8 h-8 rounded-full bg-[#F6F6F6] flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-neutral-600 leading-relaxed">
-              {activeLegalDoc === 'terms'
-                ? 'KHAOZI connects food lovers with live street-food vendors in real time. Stall timings, menu prices, and live GPS locations are updated directly by registered vendors.'
-                : 'Your live GPS coordinates are used strictly to calculate distance to nearby street-food carts and are never sold or shared with third parties.'}
-            </p>
-            <button
-              onClick={() => setActiveLegalDoc(null)}
-              className="w-full bg-black text-white font-semibold py-3 rounded-full khaozi-capsule-shadow"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* ==================================================================== */}
       {/* VIEW 3: VENDOR CONSOLE (MONOCHROME)                                  */}
@@ -2625,22 +2937,10 @@ export default function App() {
                   setPopupReviewComment('');
                   setShowWriteReviewForm(false);
                 }}
-                className="absolute bottom-3 right-4 bg-black hover:bg-neutral-800 text-white px-3.5 py-1 rounded-full text-[11px] font-semibold khaozi-capsule-shadow transition-transform active:scale-95"
+                className="absolute bottom-3 left-4 bg-black hover:bg-neutral-800 text-white px-3.5 py-1 rounded-full text-[11px] font-semibold khaozi-capsule-shadow active:scale-95 transition-transform"
               >
-                {selectedVendor.rating} ★ Reviews
+                {selectedVendor.rating} ★ • {t('reviews')}
               </button>
-              <div className="absolute bottom-3 left-4 bg-white/95 backdrop-blur-sm px-3.5 py-1 rounded-full text-[11px] font-semibold text-black khaozi-capsule-shadow">
-                {selectedVendor.isOnline !== false
-                  ? userLocation
-                    ? `${calculateDistanceKm(
-                        userLocation.lat,
-                        userLocation.lng,
-                        selectedVendor.lat,
-                        selectedVendor.lng
-                      ).toFixed(1)} km away`
-                    : `${selectedVendor.rating} ★`
-                  : 'Offline'}
-              </div>
             </div>
 
             <div className="p-5 space-y-4 overflow-y-auto text-xs">
@@ -2660,18 +2960,18 @@ export default function App() {
                       : 'bg-white border border-neutral-200 text-black'
                   }`}
                 >
-                  {followedVendorIds.includes(selectedVendor.id) ? 'Saved' : 'Save'}
+                  {followedVendorIds.includes(selectedVendor.id) ? t('savedBadge') : t('save')}
                 </button>
               </div>
 
-              {/* Action Capsule Pills: Location, Call, WhatsApp */}
+              {/* Action Capsule Pills: Location (In-App Route), Call, WhatsApp */}
               <div className="grid grid-cols-3 gap-2">
                 <button
                   onClick={() => handleGetDirections(selectedVendor)}
                   className="bg-black text-white font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-transform"
                 >
                   <MapPin className="w-3.5 h-3.5" />
-                  <span>Location</span>
+                  <span>{t('location')}</span>
                 </button>
 
                 {selectedVendor.phone ? (
@@ -2680,12 +2980,12 @@ export default function App() {
                     className="bg-white border border-neutral-200 hover:border-black text-black font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-all"
                   >
                     <Phone className="w-3.5 h-3.5" />
-                    <span>Call</span>
+                    <span>{t('call')}</span>
                   </a>
                 ) : (
                   <span className="bg-neutral-100 text-neutral-400 font-semibold py-3 rounded-full flex items-center justify-center gap-1.5">
                     <Phone className="w-3.5 h-3.5" />
-                    <span>No Phone</span>
+                    <span>{t('call')}</span>
                   </span>
                 )}
 
@@ -2699,7 +2999,7 @@ export default function App() {
                     className="bg-white border border-neutral-200 hover:border-black text-black font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-all"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
-                    <span>WhatsApp</span>
+                    <span>{t('whatsapp')}</span>
                   </a>
                 ) : (
                   <button
@@ -2707,7 +3007,7 @@ export default function App() {
                     className="bg-white border border-neutral-200 hover:border-black text-black font-semibold py-3 rounded-full flex items-center justify-center gap-1.5 khaozi-capsule-shadow active:scale-95 transition-all"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
-                    <span>Share</span>
+                    <span>{t('whatsapp')}</span>
                   </button>
                 )}
               </div>
@@ -2723,15 +3023,19 @@ export default function App() {
                     }%)`
                   }}
                 />
-                {['overview', 'menu', 'reviews'].map((tab) => (
+                {[
+                  { id: 'overview', label: t('overview') },
+                  { id: 'menu', label: t('menu') },
+                  { id: 'reviews', label: t('reviews') }
+                ].map((tab) => (
                   <button
-                    key={tab}
-                    onClick={() => setActiveSheetTab(tab)}
-                    className={`relative z-10 py-1.5 rounded-full font-semibold capitalize transition-colors duration-300 ${
-                      activeSheetTab === tab ? 'text-white' : 'text-neutral-400 hover:text-black'
+                    key={tab.id}
+                    onClick={() => setActiveSheetTab(tab.id)}
+                    className={`relative z-10 py-1.5 rounded-full font-semibold transition-colors duration-300 ${
+                      activeSheetTab === tab.id ? 'text-white' : 'text-neutral-400 hover:text-black'
                     }`}
                   >
-                    {tab}
+                    {tab.label}
                   </button>
                 ))}
               </div>
@@ -2739,7 +3043,9 @@ export default function App() {
               {activeSheetTab === 'overview' && (
                 <div className="space-y-3">
                   <div className="p-3.5 rounded-2xl bg-[#F6F6F6] space-y-1">
-                    <p className="text-neutral-400 text-[11px] font-semibold">Hours & Special</p>
+                    <p className="text-neutral-400 text-[11px] font-semibold">
+                      {appLanguage === 'English' ? 'Hours & Special' : 'समय और खास डिश'}
+                    </p>
                     <p className="font-semibold text-black">{selectedVendor.openingHours}</p>
                     <p className="text-neutral-600">{selectedVendor.todaysSpecial}</p>
                   </div>
@@ -2750,7 +3056,9 @@ export default function App() {
                     }}
                     className="text-neutral-400 hover:text-black underline"
                   >
-                    Report wrong location or closed stall
+                    {appLanguage === 'English'
+                      ? 'Report wrong location or closed stall'
+                      : 'गलत लोकेशन या बंद स्टॉल की रिपोर्ट करें'}
                   </button>
                 </div>
               )}
@@ -2775,13 +3083,17 @@ export default function App() {
                         onChange={(e) => setReviewRating(Number(e.target.value))}
                         className="p-2.5 bg-[#F6F6F6] rounded-xl font-semibold outline-none"
                       >
-                        <option value={5}>5 ★</option>
-                        <option value={4}>4 ★</option>
-                        <option value={3}>3 ★</option>
+                        <option value={5}>★★★★★</option>
+                        <option value={4}>★★★★</option>
+                        <option value={3}>★★★</option>
                       </select>
                       <input
                         type="text"
-                        placeholder="Write a quick review..."
+                        placeholder={
+                          appLanguage === 'English'
+                            ? 'Write a quick review...'
+                            : 'अपना रिव्यू लिखें...'
+                        }
                         value={reviewComment}
                         onChange={(e) => setReviewComment(e.target.value)}
                         className="flex-1 p-2.5 bg-[#F6F6F6] rounded-xl outline-none"
@@ -2791,7 +3103,7 @@ export default function App() {
                       type="submit"
                       className="w-full bg-black text-white font-semibold py-2.5 rounded-full khaozi-capsule-shadow"
                     >
-                      Post review
+                      {t('postReview')}
                     </button>
                   </form>
 
@@ -2800,7 +3112,7 @@ export default function App() {
                       <div key={rev.id} className="p-3 rounded-2xl bg-[#F6F6F6]">
                         <div className="flex items-center justify-between font-semibold">
                           <span>{rev.userName}</span>
-                          <span>{rev.rating} ★</span>
+                          <span>{'★'.repeat(rev.rating)}</span>
                         </div>
                         <p className="text-neutral-600 mt-1">{rev.comment}</p>
                       </div>
@@ -2814,232 +3126,213 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
-      {/* 5-STAR RATINGS & COMMENTS POPUP (PURE MONOCHROME)                    */}
+      {/* RATINGS & REVIEWS POPUP (CLEAN CARD, COUNTS ON RIGHT, CLICKABLE REVIEWS) */}
       {/* ==================================================================== */}
-      {ratingModalVendor && (() => {
-        const displayReviews =
-          ratingModalVendor.reviews && ratingModalVendor.reviews.length > 0
-            ? ratingModalVendor.reviews
-            : [
-                {
-                  id: 'default_rev_1',
-                  title: 'Just what I needed',
-                  userName: 'Aarav K.',
-                  rating: 5,
-                  comment:
-                    'Super fresh taste, hygienic cart, and exact live GPS pin on KHAOZI!',
-                  createdAt: '2h ago'
-                },
-                {
-                  id: 'default_rev_2',
-                  title: 'Must try evening spot',
-                  userName: 'Priya S.',
-                  rating: 5,
-                  comment:
-                    'Very clean setup and quick service even during evening rush.',
-                  createdAt: '1d ago'
-                }
-              ];
-        const totalRatingsCount = Math.max(5, (ratingModalVendor.reviews || []).length + 4);
-        const totalCommentsCount = displayReviews.length;
-
-        return (
+      {ratingModalVendor && (
+        <div
+          onClick={() => setRatingModalVendorId(null)}
+          className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4"
+        >
           <div
-            onClick={() => setRatingModalVendorId(null)}
-            className="fixed inset-0 z-[70] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm bg-white rounded-[30px] p-5 shadow-2xl border border-neutral-200/80 space-y-4 khaozi-stack-expand"
           >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white w-full max-w-md border border-neutral-200/90 shadow-2xl rounded-[32px] p-5 space-y-4 max-h-[84vh] overflow-y-auto no-scrollbar text-xs khaozi-stack-expand"
-            >
-              {/* Header */}
-              <div className="flex items-center justify-between">
-                <h3 className="text-base font-extrabold tracking-tight text-black">
-                  Ratings &amp; Reviews &rsaquo;
+            {/* Header: Ratings & Reviews > + Close */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1">
+                <h3 className="text-[17px] font-extrabold tracking-tight text-black">
+                  {t('ratingsReviews')}
                 </h3>
-                <button
-                  type="button"
-                  onClick={() => setRatingModalVendorId(null)}
-                  className="w-8 h-8 rounded-full bg-[#F6F6F6] hover:bg-neutral-200 flex items-center justify-center shrink-0 transition-colors"
-                >
-                  <X className="w-4 h-4 text-black" />
-                </button>
+                <ChevronRight className="w-4 h-4 text-neutral-400 stroke-[2.5]" />
               </div>
+              <button
+                type="button"
+                onClick={() => setRatingModalVendorId(null)}
+                className="w-8 h-8 rounded-full bg-[#F6F6F6] hover:bg-neutral-200 text-black flex items-center justify-center transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-              {/* Big Score Left + Ratings & Comments Counts Right (Stars Removed) */}
-              <div className="flex items-center justify-between pt-0.5">
-                <span className="text-5xl font-extrabold tracking-tight text-black leading-none">
-                  {Number(ratingModalVendor.rating || 4.9).toFixed(1)}
+            {/* Big Score Row: 4.9 on Left, Total Ratings & Comments Count on Right (No Stars) */}
+            <div className="flex items-center justify-between pt-0.5">
+              <span className="text-[46px] leading-none font-extrabold tracking-tighter text-black">
+                {Number(ratingModalVendor.rating || 4.9).toFixed(1)}
+              </span>
+              <div className="flex flex-col items-end space-y-0.5">
+                <span className="text-xs font-bold text-black">
+                  {ratingModalVendor.ratingsCount || (ratingModalVendor.reviews || []).length + 4}{' '}
+                  {t('ratingsLabel')}
                 </span>
-
-                <div className="text-right space-y-1">
-                  <p className="text-xs font-extrabold text-black">
-                    {totalRatingsCount} Ratings
-                  </p>
-                  <p className="text-[11px] font-semibold text-neutral-500">
-                    {totalCommentsCount} {totalCommentsCount === 1 ? 'Comment' : 'Comments'}
-                  </p>
-                </div>
+                <span className="text-[11px] font-semibold text-neutral-400">
+                  {(ratingModalVendor.reviews || []).length} {t('commentsLabel')}
+                </span>
               </div>
+            </div>
 
-              {/* Most Helpful Reviews — Tap Card to Expand Everyone's Comments */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-bold text-black">Most Helpful Reviews</p>
+            {/* Most Helpful Reviews Section (Clicking blurred photo card shows all comments) */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-bold text-black">{t('mostHelpful')}</p>
+                {showAllReviewsList && (
                   <button
                     type="button"
-                    onClick={() => setShowAllReviewsList((prev) => !prev)}
-                    className="text-[11px] font-semibold text-neutral-500 hover:text-black transition-colors"
+                    onClick={() => setShowAllReviewsList(false)}
+                    className="text-[11px] font-semibold text-neutral-500 hover:text-black"
                   >
-                    {showAllReviewsList ? 'Hide all' : `See all (${totalCommentsCount})`}
+                    {appLanguage === 'English' ? 'Back to card' : 'वापस जाएं'}
                   </button>
-                </div>
+                )}
+              </div>
 
-                {/* Clickable Blurred Stall Image Feature Card */}
+              {!showAllReviewsList ? (
                 <div
-                  onClick={() => setShowAllReviewsList((prev) => !prev)}
-                  className="relative w-full rounded-2xl overflow-hidden border border-neutral-200/80 min-h-[126px] flex flex-col justify-between p-3.5 cursor-pointer group active:scale-[0.99] transition-transform"
-                  title="Tap to view all customer comments"
+                  onClick={() => setShowAllReviewsList(true)}
+                  className="relative overflow-hidden rounded-2xl p-4 space-y-1.5 border border-neutral-200 min-h-[124px] flex flex-col justify-center cursor-pointer group active:scale-[0.99] transition-transform"
+                  title="Tap to see all customer comments"
                 >
                   <img
                     src={ratingModalVendor.photoUrl}
                     alt={ratingModalVendor.name}
-                    className="absolute inset-0 w-full h-full object-cover blur-[5px] scale-110 group-hover:scale-115 transition-transform duration-500 pointer-events-none"
+                    className="absolute inset-0 w-full h-full object-cover blur-[5px] scale-110 brightness-[0.42] group-hover:scale-115 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-black/60 pointer-events-none" />
-
-                  <div className="relative z-10 space-y-1.5">
+                  <div className="relative z-10 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-extrabold text-sm text-white tracking-tight drop-shadow-sm">
+                      <p className="text-[14px] font-extrabold text-white tracking-tight drop-shadow-sm">
                         {ratingModalVendor.name}
                       </p>
-                      <span className="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-white text-[10px] font-semibold">
-                        {showAllReviewsList ? 'Showing all' : 'Tap for all comments'}
+                      <span className="text-[10px] font-semibold text-white/80 bg-white/15 px-2 py-0.5 rounded-full">
+                        {appLanguage === 'English'
+                          ? `See all ${(ratingModalVendor.reviews || []).length}`
+                          : `सभी देखें (${(ratingModalVendor.reviews || []).length})`}
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5 text-[11px] text-white/85">
-                      <span className="font-bold text-white tracking-tight">
-                        {'★'.repeat(displayReviews[0]?.rating || 5)}
+                      <span className="tracking-tight text-white">
+                        {'★'.repeat(ratingModalVendor.reviews?.[0]?.rating || 5)}
                       </span>
-                      <span>·</span>
                       <span>
-                        {displayReviews[0]?.createdAt || 'Today'} · {displayReviews[0]?.userName}
+                        · {ratingModalVendor.reviews?.[0]?.createdAt || '2h ago'} ·{' '}
+                        {ratingModalVendor.reviews?.[0]?.userName || 'Aarav K.'}
                       </span>
                     </div>
-                    <p className="text-white/95 leading-relaxed line-clamp-2 pt-0.5">
-                      {displayReviews[0]?.comment}
+                    <p className="text-xs text-white/95 leading-relaxed line-clamp-2 pt-0.5">
+                      {ratingModalVendor.reviews?.[0]?.comment ||
+                        'Super fresh taste, hygienic cart, and exact live GPS pin on KHAOZI!'}
                     </p>
                   </div>
                 </div>
-
-                {/* Expanded All People's Comments List */}
-                {showAllReviewsList && (
-                  <div className="space-y-2 pt-1 max-h-48 overflow-y-auto no-scrollbar">
-                    {displayReviews.map((rev) => (
+              ) : (
+                <div className="max-h-48 overflow-y-auto space-y-2 pr-0.5">
+                  {(ratingModalVendor.reviews || []).length === 0 ? (
+                    <p className="text-xs text-neutral-500 p-3 rounded-2xl bg-[#F6F6F6]">
+                      {appLanguage === 'English'
+                        ? 'No comments yet. Be the first to review!'
+                        : 'अभी तक कोई कमेंट नहीं है।'}
+                    </p>
+                  ) : (
+                    (ratingModalVendor.reviews || []).map((rev) => (
                       <div
                         key={rev.id}
-                        className="p-3 rounded-2xl bg-[#F6F6F6] border border-neutral-200/70 space-y-1"
+                        className="p-3 rounded-2xl bg-[#F6F6F6] border border-neutral-200/70 space-y-1 text-xs"
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-black">{rev.userName}</span>
-                          <span className="font-extrabold text-black text-[11px]">
-                            {'★'.repeat(rev.rating || 5)}
+                          <span className="text-[11px] font-semibold text-black">
+                            {'★'.repeat(rev.rating)}
                           </span>
                         </div>
-                        {rev.title && (
-                          <p className="font-semibold text-[11px] text-black">{rev.title}</p>
-                        )}
+                        {rev.title && <p className="font-semibold text-black">{rev.title}</p>}
                         <p className="text-neutral-600 leading-relaxed">{rev.comment}</p>
-                        <p className="text-[10px] text-neutral-400">{rev.createdAt || 'Recently'}</p>
+                        <p className="text-[10px] text-neutral-400">{rev.createdAt}</p>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Tap to Rate — 5 Pure Black Outline/Filled Stars (Zero Numbers, Zero Blue) */}
-              <div className="pt-1 text-center space-y-2">
-                <p className="text-xs font-bold text-black">Tap to Rate</p>
-                <div className="flex items-center justify-center gap-3">
-                  {[1, 2, 3, 4, 5].map((star) => {
-                    const isFilled = star <= popupReviewRating;
-                    return (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => {
-                          setPopupReviewRating(star);
-                          setShowWriteReviewForm(true);
-                        }}
-                        className="p-1 transition-transform duration-200 active:scale-75 hover:scale-110"
-                        aria-label={`Rate ${star} stars`}
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          className={`w-7 h-7 transition-colors duration-200 ${
-                            isFilled
-                              ? 'fill-black text-black'
-                              : 'fill-transparent text-black stroke-[1.8]'
-                          }`}
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
-                          />
-                        </svg>
-                      </button>
-                    );
-                  })}
+                    ))
+                  )}
                 </div>
-              </div>
-
-              {/* Expandable Monochrome Review Form */}
-              {showWriteReviewForm && (
-                <form
-                  onSubmit={handleAddPopupReview}
-                  className="p-3.5 rounded-2xl bg-[#F6F6F6] space-y-2.5"
-                >
-                  <input
-                    type="text"
-                    placeholder="Headline (e.g. Best taste in Jaipur)"
-                    value={popupReviewTitle}
-                    onChange={(e) => setPopupReviewTitle(e.target.value)}
-                    className="w-full p-2.5 bg-white rounded-xl outline-none font-medium text-black border border-neutral-200"
-                  />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Share your experience..."
-                    value={popupReviewComment}
-                    onChange={(e) => setPopupReviewComment(e.target.value)}
-                    className="w-full p-2.5 bg-white rounded-xl outline-none text-black border border-neutral-200"
-                  />
-                  <button
-                    type="submit"
-                    className="w-full bg-black text-white font-semibold py-2.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
-                  >
-                    Submit Review
-                  </button>
-                </form>
               )}
+            </div>
 
-              {/* Bottom Single Pure Monochrome Capsule Button */}
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowWriteReviewForm((prev) => !prev)}
-                  className="w-full bg-black hover:bg-neutral-800 text-white font-semibold py-3.5 rounded-full flex items-center justify-center gap-2 khaozi-capsule-shadow transition-all active:scale-95"
-                >
-                  <MessageCircle className="w-4 h-4 text-white" />
-                  <span>Write a Review</span>
-                </button>
+            {/* Tap to Rate (5 Pure Monochrome Outline / Filled Stars — Zero Blue) */}
+            <div className="pt-1 text-center space-y-2">
+              <p className="text-xs font-bold text-black">{t('tapToRate')}</p>
+              <div className="flex items-center justify-center gap-3">
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const isFilled = star <= popupReviewRating;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => handleQuickStarRate(ratingModalVendor, star)}
+                      className="p-1 transition-transform active:scale-90 hover:scale-110"
+                      aria-label={`Rate ${star} stars`}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className={`w-7 h-7 transition-colors ${
+                          isFilled
+                            ? 'fill-black text-black'
+                            : 'fill-transparent text-black stroke-[1.75]'
+                        }`}
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"
+                        />
+                      </svg>
+                    </button>
+                  );
+                })}
               </div>
             </div>
+
+            {/* Expandable Write a Review Form */}
+            {showWriteReviewForm && (
+              <form
+                onSubmit={handlePopupReviewSubmit}
+                className="p-3.5 rounded-2xl bg-[#F6F6F6] space-y-2 text-xs"
+              >
+                <input
+                  type="text"
+                  placeholder={appLanguage === 'English' ? 'Headline' : 'शीर्षक'}
+                  value={popupReviewTitle}
+                  onChange={(e) => setPopupReviewTitle(e.target.value)}
+                  className="w-full p-2.5 bg-white rounded-xl border border-neutral-200 font-semibold outline-none"
+                />
+                <textarea
+                  rows={2}
+                  required
+                  placeholder={
+                    appLanguage === 'English'
+                      ? 'Share your experience...'
+                      : 'अपना अनुभव लिखें...'
+                  }
+                  value={popupReviewComment}
+                  onChange={(e) => setPopupReviewComment(e.target.value)}
+                  className="w-full p-2.5 bg-white rounded-xl border border-neutral-200 outline-none resize-none"
+                />
+                <button
+                  type="submit"
+                  className="w-full bg-black text-white font-semibold py-2.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
+                >
+                  {t('postReview')}
+                </button>
+              </form>
+            )}
+
+            {/* Single Full-Width Write a Review Capsule Button (Stall Support Removed) */}
+            <button
+              type="button"
+              onClick={() => setShowWriteReviewForm((prev) => !prev)}
+              className="w-full py-3 px-4 rounded-full bg-black text-white text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-transform khaozi-capsule-shadow"
+            >
+              <span>✎</span>
+              <span>{t('writeReview')}</span>
+            </button>
           </div>
-        );
-      })()}
+        </div>
+      )}
 
       {/* ==================================================================== */}
       {/* UBER-CLEAN AUTH & ROLE MODAL                                         */}
@@ -3052,7 +3345,7 @@ export default function App() {
                 {session
                   ? session.contact
                   : roleModalView === 'customer_login'
-                  ? 'Sign in'
+                  ? t('signIn')
                   : 'Shopkeeper sign in'}
               </h3>
               <button onClick={() => setShowRoleModal(false)}>
@@ -3077,7 +3370,7 @@ export default function App() {
                   }}
                   className="w-full bg-black text-white font-semibold py-3.5 rounded-full khaozi-capsule-shadow active:scale-95 transition-transform"
                 >
-                  Log out
+                  {t('logOut')}
                 </button>
               </div>
             ) : (
